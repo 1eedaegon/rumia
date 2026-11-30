@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ startsWith(github.ref, 'refs/tags/') && 'npm-release-tags' || github.run_id }}
+  queue: max
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -42,6 +46,7 @@ jobs:
           npm test
         working-directory: examples/tauri
       - run: python3 docs/build.py && python3 tests/test_site.py
+      - run: python3 tests/test_npm_release.py
       - run: npm ci --ignore-scripts && CHROME_BIN="$(command -v google-chrome)" npm test
         working-directory: tests/browser
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
@@ -49,14 +54,61 @@ jobs:
         with:
           path: target/pages
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v'))
         with:
           name: rumia-npm
           path: ${{ runner.temp }}/npm/rumia.tgz
           if-no-files-found: error
+          overwrite: true
+
+  auto-version:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    concurrency:
+      group: auto-version-main
+      queue: max
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Version main and test the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --quiet --tags origin refs/heads/main:refs/remotes/origin/main
+          tip=$(git rev-parse origin/main)
+          if [[ "$tip" != "$GITHUB_SHA" ]]; then
+            # A retry may follow our own version commit if dispatch previously failed.
+            if [[ "$(git show -s --format=%P "$tip")" == "$GITHUB_SHA" ]] &&
+               [[ "$(git show -s --format=%s "$tip")" == "chore: release $(git describe --tags --exact-match "$tip" 2>/dev/null)" ]]; then
+              git checkout --detach "$tip"
+            else
+              echo "A newer main commit owns the release"
+              exit 0
+            fi
+          fi
+          tag=$(python3 tools/npm_release.py)
+          [[ -n "$tag" ]] || exit 0
+          if ! git diff --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- package.json examples/tauri/package-lock.json
+            git commit -m "chore: release $tag"
+          fi
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-list -1 "$tag")" = "$(git rev-parse HEAD)"
+          else
+            git tag "$tag"
+          fi
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag"
+          gh workflow run checks.yml --ref "$tag"
 
   publish-npm:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v'))
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -71,8 +123,8 @@ jobs:
           name: rumia-npm
       - name: Publish the tested package to npm
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          DIST_TAG: ${{ (github.event.release.prerelease || (github.event_name == 'workflow_dispatch' && contains(github.ref_name, '-'))) && 'next' || 'latest' }}
         run: |
           version=$(tar -xOzf rumia.tgz package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
           if [[ "$RELEASE_TAG" != "v$version" ]]; then
@@ -83,7 +135,39 @@ jobs:
             echo "Mark this GitHub release as a pre-release to publish under next" >&2
             exit 1
           fi
-          npm publish ./rumia.tgz --access public --registry=https://registry.npmjs.org/ --tag "$DIST_TAG"
+          status=$(curl --silent --show-error --retry 3 -o metadata.json -w '%{http_code}' "https://registry.npmjs.org/@1eedaegon%2frumia/$version")
+          case "$status" in
+            404)
+              # npm rejects an older stable version when latest is implicit.
+              args=()
+              if [[ "$DIST_TAG" == next ]]; then args+=(--tag next); fi
+              npm publish ./rumia.tgz --ignore-scripts --access public --registry=https://registry.npmjs.org/ "${args[@]}"
+              ;;
+            200)
+              integrity="sha512-$(openssl dgst -sha512 -binary rumia.tgz | openssl base64 -A)"
+              test "$integrity" = "$(node -p 'require("./metadata.json").dist.integrity')" ||
+                { echo "npm already contains a different archive for $version" >&2; exit 1; }
+              ;;
+            *) echo "npm registry returned HTTP $status" >&2; exit 1 ;;
+          esac
+
+  github-release:
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')
+    needs: publish-npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub Release for the published version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$GITHUB_REF_NAME
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null; then
+            flags=(--verify-tag --generate-notes)
+            if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" "${flags[@]}"
+          fi
 
   pages:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -41,6 +41,15 @@ Maintainers can also run **iOS simulator delivery** and **Android emulator deliv
 
 CI packs `@1eedaegon/rumia`, installs the tarball in the Tauri example, and runs the CLI, TypeScript, and SDK checks.
 
-1. In the package settings on npmjs.com, add a GitHub Actions trusted publisher for owner `1eedaegon`, repository `rumia`, and workflow `checks.yml`. Leave the environment blank and allow `npm publish`. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
-2. Set the version in the root `package.json` and publish a GitHub Release tagged `v<version>`, for example `v0.1.0`.
-3. After checks pass, Actions publishes the tested tarball to npm. A regular release updates `latest`. A GitHub pre-release updates `next`.
+A successful push to `main` tags the first release with the version in `package.json` (currently `0.1.0`). Later releases use the highest change since the last stable tag.
+
+| Commit | Version change |
+| --- | --- |
+| `!` after the type or scope, or a `BREAKING CHANGE:` footer | Major |
+| `feat` | Minor |
+| `fix`, `perf`, `refactor`, `revert`, `docs` | Patch |
+| Other types, including `ci`, `test`, and `chore` | None |
+
+Actions updates the npm manifest and example lockfile together, pushes the version commit and tag, then tests the tagged source. It publishes the tested tarball to npm and creates a GitHub Release. To retry a tagged release, run `gh workflow run checks.yml --ref v<version>`. A retry verifies the integrity of an already published version.
+
+In the npm package settings, allow GitHub Actions to publish for owner `1eedaegon`, repository `rumia`, and workflow `checks.yml`. Leave the environment blank. If the package has no settings page yet, publish the tagged run’s `rumia-npm/rumia.tgz` artifact once from an authenticated npm CLI, configure trusted publishing, and retry the tag. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
