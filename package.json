@@ -4,7 +4,14 @@
   "type": "module",
   "description": "Rumia Live Activities for Tauri mobile apps",
   "license": "MIT OR Apache-2.0",
-  "repository": "github:1eedaegon/rumia",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1eedaegon/rumia.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "files": ["bindings/tauri", "LICENSE-MIT", "LICENSE-APACHE"],
   "exports": {
     ".": { "types": "./bindings/tauri/index.d.ts", "import": "./bindings/tauri/index.js" },

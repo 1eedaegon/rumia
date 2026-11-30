@@ -9,7 +9,7 @@ Start a Live Activity, update its progress and dismiss it from a Tauri or Dioxus
 Install Rumia in your Tauri mobile app and configure the generated native project.
 
 ```sh
-npm install github:1eedaegon/rumia
+npm install @1eedaegon/rumia
 npx rumia setup
 ```
 

@@ -44,7 +44,7 @@ async function checkGuides(page, width) {
   const frameworks = header.getByRole('group', { name: 'Framework' });
   const selected = () => frameworks.locator('[aria-current="page"]').innerText();
   assert.equal(await selected(), 'Tauri');
-  assert.match(await page.locator('article').innerText(), /npm install github:1eedaegon\/rumia/);
+  assert.match(await page.locator('article').innerText(), /npm install @1eedaegon\/rumia/);
   await frameworks.getByRole('link', { name: 'Dioxus' }).click();
   assert.match(await page.locator('article').innerText(), /cargo add/);
   await contents.getByRole('link', { name: 'First activity' }).click();
