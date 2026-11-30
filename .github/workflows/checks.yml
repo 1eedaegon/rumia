@@ -29,6 +29,8 @@ jobs:
       - run: npm ci --ignore-scripts && npm test
         working-directory: examples/tauri
       - run: python3 tests/test_site.py
+      - run: npm ci --ignore-scripts && CHROME_BIN="$(command -v google-chrome)" npm test
+        working-directory: tests/browser
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

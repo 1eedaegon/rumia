@@ -1,6 +1,17 @@
-import { start, update, end } from 'tauri-plugin-live-activity';
+import { start, update, end, getCapabilities, requestPermissions } from 'tauri-plugin-live-activity';
 
-export function startDelivery() {
+export async function ensureNotifications() {
+  const { platform } = await getCapabilities();
+  if (platform === 'android') {
+    const permission = await requestPermissions('notifications');
+    if (permission.notifications !== 'granted') {
+      throw new Error('Enable notification permission to show the delivery.');
+    }
+  }
+}
+
+export async function startDelivery() {
+  await ensureNotifications();
   return start({
     activityKey: 'rumia:parcel',
     schemaVersion: 1,

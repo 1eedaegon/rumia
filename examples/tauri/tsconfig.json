@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "strict": true,
+    "outDir": "target",
+    "rootDir": ".",
+    "noEmitOnError": true
+  },
+  "include": ["parcel-card.tsx"]
+}

@@ -1,0 +1,124 @@
+@font-face {
+  font-family: Geist; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("assets/Geist-Variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("assets/GeistMono-Variable.woff2") format("woff2");
+}
+:root {
+  color-scheme: dark;
+  --paper: #101010; --panel: #171717; --ink: #f4f4f4; --muted: #b1b1b1; --rule: #383838;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  font-family: Geist, Inter, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.55 }
+.frame { width: min(1200px, 90%); margin-inline: auto }
+a { color: inherit; text-underline-offset: .24em }
+a:hover { color: white }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+h1,h2,p,dl,dd,pre { margin: 0 }
+code,pre { font-family: var(--mono) }
+.skip { position: absolute; z-index: 1; top: -80px; padding: .7rem 1rem; background: white; color: black }
+.skip:focus { top: 4px }
+.mast { border-bottom: 1px solid var(--rule) }
+nav,footer,.brand,.links,.cta,.section-heading,.platforms a { display: flex; align-items: center }
+nav { min-height: 70px; gap: clamp(16px, 2.5vw, 36px) }
+nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--muted); font-size: .86rem }
+.brand { margin-right: auto; gap: 10px; color: var(--ink); font-size: 1.55rem; font-weight: 640; letter-spacing: -.065em; text-decoration: none }
+.brand-mark { width: 25px; height: 24px; background: repeating-linear-gradient(0deg, var(--ink) 0 3px, transparent 3px 5px); clip-path: polygon(0 100%,0 52%,55% 0,100% 0,100% 48%,45% 100%) }
+.source { border-left: 1px solid var(--rule); padding-left: clamp(14px, 2vw, 26px); color: var(--ink) }
+.hero { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); align-items: center; gap: 3%; padding-block: clamp(48px,5vw,78px) }
+.eyebrow,.term-title { font: 500 .73rem/1.5 var(--mono); color: var(--muted) }
+.eyebrow { display: flex; align-items: center; gap: 10px; letter-spacing: .09em; text-transform: uppercase }
+.cursor { width: 7px; height: 11px; background: #ddd }
+h1 { margin-block: 22px; font-size: clamp(3.4rem,6.65vw,6.3rem); font-weight: 500; letter-spacing: -.06em; line-height: 1.01 }
+h1 span { color: #bdbdbd }
+.lede { max-width: 40ch; color: var(--muted); font-size: clamp(1rem,1.2vw,1.16rem); line-height: 1.6 }
+.links { gap: 10px; flex-wrap: wrap; margin-top: 30px }
+.cta { min-height: 44px; justify-content: space-between; gap: 14px; padding: 10px 15px; background: var(--ink); border: 1px solid var(--ink); border-radius: 5px; color: #161616; text-decoration: none; font-size: .85rem; font-weight: 570 }
+.cta:hover { background: white; color: #111 }
+.cta.alt { background: #1c1c1c; border-color: #444; color: var(--ink) }
+.cta.alt:hover { background: #282828 }
+.field { position: relative; display: grid; place-items: center; isolation: isolate; width: 100%; background: radial-gradient(#414141 0.7px,transparent 1px) 0 0/12px 12px }
+.field::before,.field::after { content: ""; position: absolute; width: 9px; height: 9px; border-color: #747474; border-style: solid }
+.field::before { top: 0; left: 0; border-width: 1px 0 0 1px }
+.field::after { right: 0; bottom: 0; border-width: 0 1px 1px 0 }
+.field img { display: block; width: 100%; height: auto; mix-blend-mode: lighten }
+.platforms { display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--rule) }
+.platforms a { gap: 16px; min-height: 58px; padding-inline: 18px; text-decoration: none; font-size: .94rem; font-weight: 520 }
+.platforms a + a { border-left: 1px solid var(--rule) }
+.platforms a:hover { background: var(--panel) }
+.platforms span { font: .73rem var(--mono); color: var(--muted) }
+.platforms b { margin-left: auto; color: var(--muted); font-weight: 400 }
+.demo,.chapter { padding-block: clamp(40px,4.6vw,70px) }
+.section-heading { justify-content: space-between; align-items: end; gap: 18px; flex-wrap: wrap; margin-bottom: 24px }
+h2 { font-size: clamp(1.95rem,3.2vw,3.05rem); font-weight: 510; letter-spacing: -.065em; line-height: 1.12 }
+.eyebrow + h2 { margin-top: 10px }
+.text-link,.chapter a { font-size: .87rem }
+.chapter { border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.4fr); gap: 7% }
+.chapter p,.chapter dd { color: var(--muted); margin-bottom: 1rem }
+.chapter pre { background: #181818; border: 1px solid var(--rule); border-radius: 4px; padding: 1em; margin-block: 1em; overflow-x: auto; font-size: .84rem }
+.chapter p code,.chapter dd code { overflow-wrap: anywhere; font-size: .87em; color: #ddd }
+dt { font-weight: 600 }
+footer { border-top: 1px solid var(--rule); gap: 14px; flex-wrap: wrap; min-height: 80px; font: .75rem var(--mono); color: var(--muted) }
+footer .brand { font-family: Geist,sans-serif }
+@media (max-width:759px) {
+  .frame { width: min(92%,640px) }
+  .hero { grid-template-columns: minmax(0,1fr); gap: 20px; padding-block: 35px 24px }
+  h1 { margin-block: 15px; font-size: clamp(3.25rem,11.8vw,5.4rem) }
+  .field { justify-self: center; width: min(100%,400px) }
+  .field img { width: min(100%,310px) }
+  .links { margin-top: 20px }
+  .chapter { grid-template-columns: minmax(0,1fr) }
+  .chapter { gap: 24px }
+  .platforms a { align-content: center; flex-wrap: wrap; gap: 2px 8px; padding: 10px }
+  .platforms span { width: 100% }
+  .platforms b { margin-left: 0 }
+}
+@media (max-width:500px) {
+  nav { min-height: 56px; gap: 16px }
+  .nav-contribute { display: none }
+  .brand { font-size: 1.35rem; gap: 6px }
+  .source { padding-left: 12px }
+  .links { gap: 7px }
+  .cta { padding-inline: 11px; gap: 8px; font-size: .8rem }
+  .field img { width: 88%; filter: contrast(1.22) }
+  footer { padding-block: 16px }
+}
+.overview { max-width: 70ch; margin-bottom: 22px; color: var(--muted) }
+.listing { min-width: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden }
+.filebar { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; color: var(--muted); border-bottom: 1px solid var(--rule); font: .76rem/1.5 var(--mono) }
+.filebar span::before { content: "› "; color: var(--ink) }
+.filebar a { padding: 3px; font: inherit }
+.listing pre,.chapter .listing pre { margin: 0; padding: 16px; border: none; overflow-x: auto; font: .84rem/1.65 var(--mono); color: #cecece }
+.listing pre:focus-visible { outline-offset: -3px }
+.keyword { color: #aaa; font-weight: 600 }
+.literal { color: #fafafa }
+.captures { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 16px }
+figure { margin: 0; background: #191919; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden }
+figcaption { padding: 14px 18px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 14px }
+figcaption strong { font-size: .96rem; font-weight: 550 }
+figcaption span { font: .7rem/1.5 var(--mono); color: var(--muted) }
+figure div { min-height: clamp(120px,14vw,195px); padding: 22px; display: grid; place-items: center; background: radial-gradient(#424242 .7px,transparent 1px) 0 0/8px 8px }
+figure img { display: block; width: min(100%,395px); height: auto; border-radius: 8px }
+.guide-head { align-self: start; position: sticky; top: 26px }
+.guide .summary { margin-top: 18px; max-width: 34ch }
+.step + .step { padding-top: 30px; margin-top: 32px; border-top: 1px solid var(--rule) }
+.step h3 { margin: 0 0 12px; font-size: clamp(1.28rem,2.2vw,1.7rem); line-height: 1.2; letter-spacing: -.035em; font-weight: 540 }
+.step h4 { margin-bottom: 8px }
+.step p + .listing, .step .listing + p { margin-top: 16px }
+.refs { display: flex; gap: 10px 20px; flex-wrap: wrap }
+@media (max-width:759px) {
+ .guide-head { position: static }
+ .captures { grid-template-columns: minmax(0,1fr) }
+ .guide .summary { max-width: 52ch; margin-bottom: 0 }
+}
+
+.install-line { margin-top: 20px; color: var(--muted); font: .73rem/1.65 var(--mono); overflow-wrap: anywhere }
+.install-line span { display: block; color: #cecece; font-size: .68rem; margin-bottom: 3px }
+
+@media (max-width:759px) {
+  .listing pre, .chapter pre { white-space: pre-wrap; overflow-wrap: anywhere }
+}

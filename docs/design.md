@@ -2,7 +2,7 @@
 
 ## Product scope
 
-An app author can keep one delivery visible while the app moves between screens. Both examples send the same activity key, progress values, revisions and dismissal policy. The native system controls the surface and the lifetime. The documentation previews Rumia’s parcel example in the browser. Its three controls show the starting progress, the delivered update and immediate dismissal.
+An app author can keep one delivery visible while the app moves between screens. Both examples send the same activity key, progress values, revisions and dismissal policy. The native system controls the surface and the lifetime. The guides pair literal excerpts from the example modules with cropped captures of the iOS Live Activity and Android notification. A separate TSX example shows how to bind a custom layout to a snapshot.
 
 ## Architecture
 

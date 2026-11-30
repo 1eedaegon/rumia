@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "tsc -p tsconfig.json && node --test *.test.js"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
     "tauri-plugin-live-activity": "0.16.1"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
   }
 }

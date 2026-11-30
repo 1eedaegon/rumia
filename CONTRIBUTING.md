@@ -21,8 +21,12 @@ cargo llvm-cov --locked --fail-under-lines 80
 npm ci --ignore-scripts --prefix examples/tauri
 npm test --prefix examples/tauri
 python3 tests/test_site.py
+npm ci --ignore-scripts --prefix tests/browser
+(cd tests/browser && npx playwright-core install chromium && npm test)
 python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
+
+To use an existing Chrome installation, set CHROME_BIN to its executable path and run npm test in tests/browser. The browser suite saves screenshots under target/design-review. The site test compares published code with the example files.
 
 Add a failing test for a behavior change, implement it, and include the test results in your PR. For mobile changes, include the platform, target triple, build command, and observed device behavior. State whether the result came from a simulator, emulator, or physical device. Keep edits to the public contract in the engine repository.
 
