@@ -36,7 +36,7 @@ The provider accepts the engine’s own builder, including custom event sinks an
 | Dioxus component tests | Provider reuse on rerender, missing provider, startup errors and a full in-memory start/update/end lifecycle |
 | Tauri guest client | Delivery commands against the published npm client and mocked Tauri IPC |
 | iPhone simulator | iPhone 16, iOS 18.0, Xcode 26.3. The installed Dioxus app included its WidgetKit extension. XCTest passed start, update and end |
-| Android emulator | API 36, x86_64. The Dioxus UI drove start, update and end. The device test found the posted notification and checked its removal |
+| Android emulator | API 36, x86_64. The Dioxus UI test accepted the notification permission dialog and drove start, update and end. The device test found the posted notification and checked its removal |
 | Native examples | See the [mobile build and test instructions](examples/mobile) for the platforms exercised |
 | Pages | Local assets, section links and screenshot descriptions. CI deploys after the checks pass on main |
 
