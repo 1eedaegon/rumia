@@ -54,8 +54,6 @@ def page_link(current, framework, slug, label, active=False):
 def navigation(current, framework, slug):
     groups = []
     for group, entries in GROUPS.items():
-        if group == "Components" and not slug.startswith("components/"):
-            entries = entries[:1]
         links = "".join(page_link(current, framework, key, label, key == slug) for key, label in entries)
         groups.append(f'<div><strong>{group}</strong>{links}</div>')
     return '<nav id="contents" aria-label="Documentation">' + "".join(groups) + '</nav>'

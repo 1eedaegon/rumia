@@ -21,6 +21,8 @@ class Page(HTMLParser):
         self.framework = None
         self.framework_links = []
         self.in_switch = False
+        self.in_contents = False
+        self.contents_links = []
         self.ids = set()
         self.feed(path.read_text())
 
@@ -28,6 +30,10 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         if tag == "html":
             self.framework = attrs.get("data-framework")
+        if tag == "nav":
+            self.in_contents = attrs.get("id") == "contents"
+        if tag == "a" and self.in_contents:
+            self.contents_links.append(attrs["href"])
         if tag == "div" and attrs.get("class") == "framework-switch":
             self.in_switch = True
         if tag == "a" and self.in_switch:
@@ -48,6 +54,8 @@ class Page(HTMLParser):
             self.samples[self.source][-1] += data
 
     def handle_endtag(self, tag):
+        if tag == "nav":
+            self.in_contents = False
         if tag == "div":
             self.in_switch = False
         if tag == "code":
@@ -60,6 +68,15 @@ def read_page(path):
 
 
 class PagesTest(unittest.TestCase):
+    def test_every_guide_lists_all_framework_components_in_its_navigation(self):
+        for path in (SITE / "docs").rglob("*.html"):
+            with self.subTest(guide=path.relative_to(SITE)):
+                page = read_page(path)
+                scope = "dioxus" if page.framework == "dioxus" else ""
+                components = SITE / "docs" / scope / "components"
+                links = {(path.parent / href).resolve() for href in page.contents_links}
+                self.assertTrue(set(components.glob("*.html")) <= links)
+
     def test_framework_switches_preserve_each_topic(self):
         docs = SITE / "docs"
         for path in docs.rglob("*.html"):
