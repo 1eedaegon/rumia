@@ -1,6 +1,6 @@
 {
   "name": "@1eedaegon/rumia",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Rumia Live Activities for Tauri mobile apps",
   "license": "MIT OR Apache-2.0",
