@@ -50,6 +50,35 @@ async function checkGuides(page, width) {
   await page.goto(url);
 }
 
+async function checkDeliveryPreview(page, width) {
+  const preview = page.getByRole('region', { name: 'Delivery preview' });
+  const button = preview.getByRole('button');
+  const stage = preview.locator('[aria-current="step"]');
+  for (const [step, action, command] of [
+    ['On the way', 'Mark delivered', "parcel.start('On the way', 0.2)"],
+    ['Delivered', 'End activity', "parcel.update('Delivered', 1)"],
+    ['Dismissed', 'Replay delivery', 'parcel.end()'],
+  ]) {
+    assert.equal(await stage.innerText(), step);
+    assert.equal(await button.innerText(), action);
+    assert.ok(await preview.getByText(command, { exact: true }).isVisible());
+    const meter = preview.getByRole('progressbar');
+    if (step === 'Dismissed') {
+      assert.equal(await meter.count(), 0);
+      assert.ok(await preview.getByText('Activity ended', { exact: true }).isVisible());
+      assert.ok(!(await preview.locator('.parcel').isVisible()));
+    } else {
+      assert.equal(await meter.getAttribute('value'), step === 'Delivered' ? '100' : '20');
+      assert.equal(await preview.locator('.delivery-check').isVisible(), step === 'Delivered');
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await preview.screenshot({ path: resolve(artifacts, `parcel-${step.replaceAll(' ', '-')}-${width}.png`) });
+    await button.focus();
+    await page.keyboard.press('Enter');
+  }
+  assert.equal(await stage.innerText(), 'On the way');
+}
+
 for (const [width, height] of [[320,740], [390,844], [768,1024], [1440,900]]) {
   test(`${width}x${height} introduction, source examples and native output`, async () => {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
@@ -57,7 +86,7 @@ for (const [width, height] of [[320,740], [390,844], [768,1024], [1440,900]]) {
     try {
       await page.goto(url);
       await page.evaluate(() => document.fonts.ready);
-      const art = page.getByTestId('signal-art');
+      const art = page.locator('.hero .parcel');
       await art.waitFor();
       checkDither(await art.screenshot());
       const title = await page.locator('h1').boundingBox();
@@ -67,6 +96,7 @@ for (const [width, height] of [[320,740], [390,844], [768,1024], [1440,900]]) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: resolve(artifacts, `hero-${width}x${height}.png`) });
       await checkGuides(page, width);
+      await checkDeliveryPreview(page, width);
       const result = page.locator('#preview');
       const figures = result.locator('figure img');
       assert.equal(await figures.count(), 2);

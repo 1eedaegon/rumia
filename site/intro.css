@@ -41,11 +41,6 @@ h1 span { color: #bdbdbd }
 .cta:hover { background: white; color: #111 }
 .cta.alt { background: #1c1c1c; border-color: #444; color: var(--ink) }
 .cta.alt:hover { background: #282828 }
-.field { position: relative; display: grid; place-items: center; isolation: isolate; width: 100%; background: radial-gradient(#414141 0.7px,transparent 1px) 0 0/12px 12px }
-.field::before,.field::after { content: ""; position: absolute; width: 9px; height: 9px; border-color: #747474; border-style: solid }
-.field::before { top: 0; left: 0; border-width: 1px 0 0 1px }
-.field::after { right: 0; bottom: 0; border-width: 0 1px 1px 0 }
-.field img { display: block; width: 100%; height: auto; mix-blend-mode: lighten }
 .platforms { display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--rule) }
 .platforms a { gap: 16px; min-height: 58px; padding-inline: 18px; text-decoration: none; font-size: .94rem; font-weight: 520 }
 .platforms a + a { border-left: 1px solid var(--rule) }
@@ -68,8 +63,6 @@ footer .brand { font-family: Geist,sans-serif }
   .frame { width: min(92%,640px) }
   .hero { grid-template-columns: minmax(0,1fr); gap: 20px; padding-block: 35px 24px }
   h1 { margin-block: 15px; font-size: clamp(3.25rem,11.8vw,5.4rem) }
-  .field { justify-self: center; width: min(100%,400px) }
-  .field img { width: min(100%,310px) }
   .links { margin-top: 20px }
   .chapter { grid-template-columns: minmax(0,1fr) }
   .chapter { gap: 24px }
@@ -84,7 +77,6 @@ footer .brand { font-family: Geist,sans-serif }
   .source { padding-left: 12px }
   .links { gap: 7px }
   .cta { padding-inline: 11px; gap: 8px; font-size: .8rem }
-  .field img { width: 88%; filter: contrast(1.22) }
   footer { padding-block: 16px }
 }
 .overview { max-width: 70ch; margin-bottom: 22px; color: var(--muted) }
@@ -116,8 +108,6 @@ figure img { display: block; width: min(100%,395px); height: auto; border-radius
  .guide .summary { max-width: 52ch; margin-bottom: 0 }
 }
 
-.install-line { margin-top: 20px; color: var(--muted); font: .73rem/1.65 var(--mono); overflow-wrap: anywhere }
-.install-line span { display: block; color: #cecece; font-size: .68rem; margin-bottom: 3px }
 
 @media (max-width:759px) {
   .listing pre, .chapter pre { white-space: pre-wrap; overflow-wrap: anywhere }
@@ -151,4 +141,46 @@ figure img { display: block; width: min(100%,395px); height: auto; border-radius
  .doc-frame nav a { min-height: 36px }
  .contents-jump { display: inline-block; align-self: start; font: .8rem/2 var(--mono) }
  .doc-frame pre { white-space: pre-wrap; overflow-wrap: anywhere }
+}
+
+.delivery-preview { container-type: inline-size; min-width: 0; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--panel) }
+.preview-heading,.preview-action,.progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.preview-heading { padding: 10px 16px; font: .74rem/1.5 var(--mono); border-bottom: 1px solid var(--rule) }
+.preview-heading code { color: var(--muted) }
+.parcel-scene { display: grid; place-items: center; height: clamp(160px,16vw,218px); background: radial-gradient(#414141 .8px,transparent 1px) 0 0/12px 12px }
+.parcel { width:clamp(134px,12vw,170px); aspect-ratio:1.1; position:relative; filter:drop-shadow(8px 12px 1px #0007) }
+.parcel i { position:absolute; inset:0 }
+.parcel .lid { clip-path:polygon(0 26%,50% 0,100% 26%,50% 52%); background:repeating-conic-gradient(#eee 0 25%,#b6b6b6 0 50%) 0 0/3px 3px }
+.parcel .front { clip-path:polygon(0 27%,49.6% 53%,49.6% 100%,0 74%); background:repeating-conic-gradient(#aaa 0 25%,#414141 0 50%) 0 0/4px 4px }
+.parcel .side { clip-path:polygon(50.5% 53%,100% 27%,100% 74%,50.5% 100%); background:radial-gradient(#aaa 0.8px,transparent 1px) 0 0/3px 3px,#353535 }
+.parcel .tape { clip-path:polygon(22% 14.5%,29% 11%,79% 37%,79% 49%,72% 52.5%,72% 40.5%); background:#282828 }
+.parcel .barcode { inset:53% auto auto 9%; width:25%; height:14%; transform:skewY(25deg); border:3px solid #ddd; background:repeating-linear-gradient(90deg,#111 0 2px,#ddd 2px 4px,#111 4px 5px,#ddd 5px 7px) }
+
+.delivery-check { display: none; position: absolute; right: -6%; bottom: 3%; place-items: center; width: 29%; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--panel); background: var(--ink); color: var(--paper); font: bold 1.6rem/1 sans-serif }
+[data-stage="update"] .delivery-check { display: grid }
+.empty-activity { display: none; padding: 17px 26px; border: 1px dashed #777; border-radius: 5px; color: var(--muted); font: .85rem var(--mono) }
+[data-stage="end"] .parcel,[data-stage="end"] .progress-row { display: none }
+[data-stage="end"] .empty-activity { display: block }
+.preview-readout { padding: 16px; border-top: 1px solid var(--rule) }
+.delivery-stages { display: grid; grid-template-columns: repeat(3,1fr); padding: 0; margin: 0; list-style: none; gap: 8px }
+.delivery-stages li { border-top: 2px solid #484848; padding-block: 7px; color: var(--muted); font-size: .81rem }
+.delivery-stages [aria-current="step"] { border-color: var(--ink); color: white; font-weight: 690 }
+.progress-row { height: 23px; font: .75rem var(--mono) }
+.progress-row progress { appearance: none; border: 0; background: #363636; height: 6px; flex: 1; min-width: 0 }
+.progress-row progress::-webkit-progress-bar { background: #363636 }
+.progress-row progress::-webkit-progress-value { background: #e9e9e9 }
+.progress-row progress::-moz-progress-bar { background: #e9e9e9 }
+.progress-value { width: 4ch; text-align: right }
+.preview-action { flex-wrap: wrap; margin-top: 12px; min-height: 44px }
+[data-stage="end"] .preview-action { margin-top: 35px }
+.preview-action code { font: .76rem/1.5 var(--mono); overflow-wrap: anywhere }
+.preview-action button { min-height: 44px; padding: 8px 13px; border: 1px solid #777; border-radius: 4px; background: var(--ink); color: var(--paper); font: 550 .82rem Geist, sans-serif; cursor: pointer }
+.sr-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+@media(max-width:759px) {
+ .delivery-preview { width: 100%; max-width: 500px }
+ .parcel-scene { height: 156px }
+}
+@container (max-width: 390px) {
+ .preview-action { display: grid; justify-content: stretch; gap: 8px }
+ .preview-action button { justify-self: start }
 }

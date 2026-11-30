@@ -6,6 +6,7 @@
 <meta name="description" content="Build iOS Live Activities and Android Live Updates with Tauri 2 and Dioxus. Install the libraries, run the delivery demo, and contribute a device report.">
 <title>Rumia — Live Activities for Tauri and Dioxus</title>
 <link rel="stylesheet" href="intro.css">
+<script defer src="delivery-preview.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,10 +22,24 @@
     <h1>Rumia<span>.</span></h1>
     <p class="lede">Bring your app’s progress to the Lock Screen. Write the activity in Rust with Dioxus or JavaScript with Tauri, then update it as the work happens.</p>
     <div class="links"><a class="cta" href="docs/installation.html">Get started</a><a class="cta alt" href="docs/introduction.html">Read the docs ↗</a></div>
-    <p class="install-line"><span>Delivery · JavaScript</span><code>await parcel.start("On the way", 0.2)</code></p>
   </div>
-  <div class="field"><img data-testid="signal-art" src="assets/signal.png" width="520" height="440" alt="A three-lobed ribbon rendered in black and white dither" fetchpriority="high">
-</div>
+  <section class="delivery-preview" aria-label="Delivery preview" data-stage="start">
+    <div class="preview-heading"><span>Delivery preview</span><code>rumia:parcel</code></div>
+    <div class="parcel-scene">
+      <div class="parcel" aria-hidden="true"><i class="lid"></i><i class="front"></i><i class="side"></i><i class="tape"></i><i class="barcode"></i><b class="delivery-check">✓</b></div>
+      <span class="empty-activity">Activity ended</span>
+    </div>
+    <div class="preview-readout">
+      <ol class="delivery-stages" aria-label="Delivery stages">
+        <li aria-current="step">On the way</li><li>Delivered</li><li>Dismissed</li>
+      </ol>
+      <div class="progress-row"><progress aria-label="Delivery progress" max="100" value="20"></progress><span class="progress-value">20%</span></div>
+      <div class="preview-action"><code>parcel.start('On the way', 0.2)</code>
+        <button type="button" hidden>Mark delivered</button>
+      </div>
+      <span class="sr-status" role="status"></span>
+    </div>
+  </section>
 </section>
 <div class="platforms">
   <a href="docs/ios.html"><span>iOS</span> Live Activities <b aria-hidden="true">↘</b></a>
