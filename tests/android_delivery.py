@@ -11,13 +11,16 @@ SERIAL = os.environ.get("ANDROID_SERIAL", "emulator-5554")
 
 
 def adb(*args):
-    return subprocess.check_output(["adb", "-s", SERIAL, *args], text=True)
+    return subprocess.check_output(["adb", "-s", SERIAL, *args], text=True, timeout=60)
 
 
-def find_label(label, timeout=35):
+def find_label(label, timeout=60):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        adb("shell", "uiautomator", "dump", "/data/local/tmp/rumia-ui.xml")
+        output = adb("shell", "uiautomator", "dump", "/data/local/tmp/rumia-ui.xml")
+        if "dumped to" not in output:
+            time.sleep(0.5)
+            continue
         tree = ET.fromstring(adb("shell", "cat", "/data/local/tmp/rumia-ui.xml"))
         for node in tree.iter("node"):
             if label in (node.get("text"), node.get("content-desc")):
@@ -33,7 +36,7 @@ def tap(label):
 
 
 def main():
-    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/dev.dioxus.main.MainActivity")
+    adb("shell", "am", "start", "-n", f"{PACKAGE}/dev.dioxus.main.MainActivity")
     # When the notification prompt appears on a new install, verify its user path.
     if int(adb("shell", "getprop", "ro.build.version.sdk")) >= 33:
         grants = adb("shell", "dumpsys", "package", PACKAGE)

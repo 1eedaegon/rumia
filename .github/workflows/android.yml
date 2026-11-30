@@ -1,0 +1,40 @@
+name: Android emulator delivery
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install Dioxus and the Android build tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.96.0 --profile minimal --target x86_64-linux-android
+          rustup override set 1.96.0
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/rumia-dx"
+          cd "$RUNNER_TEMP/rumia-dx"
+          gh release download v0.7.10 -R DioxusLabs/dioxus -p dx-x86_64-unknown-linux-gnu.tar.gz
+          echo "4363e4ed2a3f1eb7f4d38d2d59aed59ce43271c44c16b425e92c89a64761fbe7  dx-x86_64-unknown-linux-gnu.tar.gz" | sha256sum -c -
+          tar -xzf dx-x86_64-unknown-linux-gnu.tar.gz
+          echo "$RUNNER_TEMP/rumia-dx" >> "$GITHUB_PATH"
+      - run: examples/mobile/android/build.sh x86_64-linux-android
+      - name: Enable hardware acceleration
+        run: sudo chmod 666 /dev/kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          script: |
+            adb install -r examples/mobile/target/dx/x86_64-linux-android/debug/android/app/app/build/outputs/apk/debug/app-debug.apk
+            python3 tests/android_delivery.py

@@ -29,3 +29,5 @@ Add a failing test for a behavior change, implement it, and include the test res
 ## Submit the change
 
 Fork Rumia, create a branch, and open a pull request against main. Explain the behavior before and after, list the checks you ran, and link the related issue if there is one. Contributions use the repository’s MIT OR Apache-2.0 license. GitHub Actions runs host and documentation checks on pull requests and publishes the static site after checks pass on main.
+
+Maintainers can also run **iOS simulator delivery** and **Android emulator delivery** from the Actions tab. These build the native example and exercise its UI on an isolated runner.
