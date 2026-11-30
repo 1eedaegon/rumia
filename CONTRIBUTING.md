@@ -1,0 +1,31 @@
+# Contributing to Rumia
+
+A useful first contribution is a device report. Open an issue with the app framework, exact OS and device model, dependency versions, steps, and the result you observed. A screenshot of the native surface helps, especially when an Android notification stays ongoing instead of being promoted. Remove personal notifications and identifiers before attaching a recording.
+
+## Choose a repository
+
+| Change | Repository |
+| --- | --- |
+| Dioxus integration, shared examples, site or compatibility reports | [Rumia](https://github.com/1eedaegon/rumia/issues) |
+| Activity contract, Rust validation, platform behavior | [liveactivity-rs](https://github.com/1eedaegon/liveactivity-rs/issues) |
+| Tauri commands, permissions, TSX, React or setup CLI | [tauri-plugin-live-activity](https://github.com/1eedaegon/tauri-plugin-live-activity/issues) |
+
+## Run locally
+
+Use Rust 1.96, Node 24, Python 3, and cargo-llvm-cov with the llvm-tools-preview Rust component. Run these from the repository root.
+
+```sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo llvm-cov --locked --fail-under-lines 80
+npm ci --ignore-scripts --prefix examples/tauri
+npm test --prefix examples/tauri
+python3 tests/test_site.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+Add a failing test for a behavior change, implement it, and include the test results in your PR. For mobile changes, include the platform, target triple, build command, and observed device behavior. State whether the result came from a simulator, emulator, or physical device. Keep edits to the public contract in the engine repository.
+
+## Submit the change
+
+Fork Rumia, create a branch, and open a pull request against main. Explain the behavior before and after, list the checks you ran, and link the related issue if there is one. Contributions use the repository’s MIT OR Apache-2.0 license. GitHub Actions runs host and documentation checks on pull requests and publishes the static site after checks pass on main.

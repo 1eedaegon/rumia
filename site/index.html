@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Build iOS Live Activities and Android Live Updates with Tauri 2 and Dioxus. Install the libraries, run the delivery demo, and contribute a device report.">
+<title>Rumia — Live Activities for Tauri and Dioxus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main navigation"><a class="brand" href="#main">▦ rumia</a><a href="#support">Compatibility</a><a href="#contribute">Contribute</a><a href="https://github.com/1eedaegon/rumia">GitHub ↗</a></nav></header>
+<main id="main">
+<section class="hero">
+<div class="intro"><h1>Live Activities<br>for Rust apps<span>.</span></h1>
+<p>Bring a delivery, timer, or score to the Lock Screen. Drive its lifecycle from Tauri or Dioxus with the same Rust engine.</p>
+<div class="links"><a class="primary" href="#tauri">Tauri quickstart ↓</a><a class="secondary" href="#dioxus">Dioxus quickstart ↓</a></div></div>
+<div class="stage" aria-label="Tauri demo screenshots"><figure><figcaption>iOS / Dynamic Island</figcaption><img src="assets/island.png" alt="Mochi’s delivery card in the expanded Dynamic Island" width="1194" height="393"></figure><figure><figcaption>Android / Ongoing notification</figcaption><img src="assets/android.png" alt="Mochi’s ongoing Android notification with progress and an action" width="1040" height="559"></figure></div>
+</section>
+<section class="chapter" id="tauri"><div><p class="kicker">Quickstart / Tauri 2</p><h2>Use the plugin.</h2></div>
+<div><p>In an existing Tauri mobile app, initialize the target platform first. Run setup from the app root to register permissions and add the native extension.</p><pre><code>cargo add tauri-plugin-live-activity@0.16.1 --manifest-path src-tauri/Cargo.toml
+npm install tauri-plugin-live-activity@0.16.1
+npx tauri-plugin-live-activity setup</code></pre>
+<p>Register <code>.plugin(tauri_plugin_live_activity::init())</code> on the Tauri builder. On Android 13+, request notification permission from a user action. The delivery example exports a function for each button.</p>
+<pre><code>const { id } = await startDelivery()
+await markDelivered(id)
+await endDelivery(id)</code></pre>
+<a href="https://github.com/1eedaegon/rumia/blob/main/examples/tauri/delivery.js">Open the delivery example ↗</a> · <a href="https://github.com/1eedaegon/tauri-plugin-live-activity/tree/v0.16.1/examples/demo">Run the full Mochi demo ↗</a></div></section>
+<section class="chapter" id="dioxus"><div><p class="kicker">Quickstart / Dioxus 0.7</p><h2>Share one connection.</h2></div>
+<div><p>Mount the provider in the root component. Child components can then start, update, and end activities using the engine’s typed requests. An activity can keep running when the view that started it closes.</p>
+<pre><code>cargo add --git https://github.com/1eedaegon/rumia rumia</code></pre>
+<pre><code>// Inside the root component
+provide_live_activity(connect)?;
+
+// In a child component
+let live = use_live_activity()?;
+// Inside its async event handler
+let input = StartInput::progress("rumia:parcel", "Parcel", "On the way", 0.2);
+let parcel = live.start(input).await?;</code></pre>
+<p><code>connect</code> supplies the platform backend. Use the delivery app for the native setup, including the iOS widget and Android notification library.</p>
+<a href="https://github.com/1eedaegon/rumia/tree/main/examples/mobile">Build the Dioxus mobile example ↗</a></div></section>
+<section class="chapter" id="support"><div><p class="kicker">Compatibility</p><h2>Where it appears.</h2></div><div><dl>
+<dt>iPhone · iOS 16.1+</dt><dd>Lock Screen and, on supported hardware, Dynamic Island. The Dioxus delivery example targets iOS 16.2+.</dd>
+<dt>Android · API 26+</dt><dd>Ongoing notification. Android 16+ may promote it to a Live Update according to device capabilities and user settings.</dd>
+<dt>Custom layouts</dt><dd>iOS renders the layout tree. Android projects supported content into its notification template. Inspect <code>degraded_features</code> for omitted elements.</dd>
+<dt>Web &amp; desktop</dt><dd>The default backend reports unsupported activity operations. The Rust test backend runs the lifecycle locally.</dd></dl>
+<a href="https://github.com/1eedaegon/rumia#verification">See verified builds and test scope ↗</a></div></section>
+<section class="chapter" id="contribute"><div><p class="kicker">Open source</p><h2>Bring your device.</h2></div><div><p>Run the same delivery on your phone and tell us what appears. Include the OS, framework version, and steps so another contributor can reproduce it.</p><a href="https://github.com/1eedaegon/rumia/blob/main/CONTRIBUTING.md">Contribution guide ↗</a> · <a href="https://github.com/1eedaegon/rumia/issues/new/choose">Open an issue ↗</a></div></section>
+</main>
+<footer><span class="brand">▦ rumia</span><a href="https://github.com/1eedaegon/rumia/blob/main/README.ko.md">한국어 안내 ↗</a><span>MIT / Apache-2.0</span></footer>
+</body></html>
