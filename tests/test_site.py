@@ -60,6 +60,16 @@ class PagesTest(unittest.TestCase):
                 else:
                     self.fail(f"Published code differs from {path}: {snippet}")
 
+    def test_settings_catalog_is_linked_from_home_and_every_guide(self):
+        home = Page(SITE / "index.html")
+        self.assertIn("docs/features.html", home.links)
+        catalog = Page(SITE / "docs/features.html")
+        self.assertTrue({"sessions", "regions", "components", "node-options", "styles",
+                         "native-options", "android-content", "setup"} <= catalog.ids)
+        for guide in (SITE / "docs").glob("*.html"):
+            with self.subTest(guide=guide.name):
+                self.assertIn("features.html", Page(guide).links)
+
     def test_navigation_under_the_repository_base_path(self):
         for name in ("introduction", "installation", "first-activity", "tauri",
                      "dioxus", "ios", "android", "layouts", "api"):

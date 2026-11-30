@@ -2,7 +2,7 @@
 
 Start a Live Activity, update its progress and dismiss it from a Tauri or Dioxus app. Rumia keeps the activity handle and increments the revision for you. Use the progress template or build a native card with bound text and progress values.
 
-[Introduction](https://1eedaegon.github.io/rumia/docs/introduction.html) · [Installation](https://1eedaegon.github.io/rumia/docs/installation.html) · [First activity](https://1eedaegon.github.io/rumia/docs/first-activity.html) · [한국어](README.ko.md)
+[Introduction](https://1eedaegon.github.io/rumia/docs/introduction.html) · [Features &amp; settings](https://1eedaegon.github.io/rumia/docs/features.html) · [Installation](https://1eedaegon.github.io/rumia/docs/installation.html) · [First activity](https://1eedaegon.github.io/rumia/docs/first-activity.html) · [한국어](README.ko.md)
 
 ## Tauri
 

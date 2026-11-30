@@ -10,7 +10,8 @@ SITE = ROOT / "site"
 OUT = ROOT / "target/pages"
 SOURCE = "https://github.com/1eedaegon/rumia/blob/main/"
 GROUPS = {
-    "Getting started": [("introduction", "Introduction"), ("installation", "Installation"),
+    "Getting started": [("introduction", "Introduction"), ("features", "Features & settings"),
+                        ("installation", "Installation"),
                         ("first-activity", "First activity")],
     "Frameworks": [("tauri", "Tauri"), ("dioxus", "Dioxus")],
     "Platforms": [("ios", "iOS"), ("android", "Android")],
@@ -40,7 +41,7 @@ def navigation(current):
         links = []
         for slug, title in pages:
             state = ' aria-current="page"' if slug == current else ''
-            links.append(f'<a href="{slug}.html"{state}>{title}</a>')
+            links.append(f'<a href="{slug}.html"{state}>{escape(title)}</a>')
         groups.append(f'<div><strong>{group}</strong>{"".join(links)}</div>')
     return '<nav id="contents" aria-label="Documentation">' + "".join(groups) + '</nav>'
 
@@ -62,8 +63,8 @@ def main():
         for j, direction in ((i - 1, 'Previous'), (i + 1, 'Next')):
             if 0 <= j < len(PAGES):
                 dest, label = PAGES[j]
-                links.append(f'<a href="{dest}.html">{direction} · {label}</a>')
-        tokens = dict(title=title, group=group, contents=navigation(slug),
+                links.append(f'<a href="{dest}.html">{direction} · {escape(label)}</a>')
+        tokens = dict(features_current=' aria-current="page"' if slug == "features" else "", title=escape(title), group=group, contents=navigation(slug),
                       body=render(body), pagination="".join(links))
         (directory / f"{slug}.html").write_text(template.format_map(tokens))
 

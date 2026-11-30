@@ -1,4 +1,5 @@
 <p class="deck">The iPhone app requests an activity and its WidgetKit extension draws the content on the Lock Screen. Compatible iPhones can also show it in Dynamic Island.</p>
+<p><a href="layouts.html#lock-screen">See the courier Lock Screen at dispatch and handoff.</a></p>
 <h2>Configure the host</h2>
 <p>For Tauri, install Xcode and XcodeGen on macOS. Run <code>npx tauri ios init</code> and the <a href="installation.html#tauri">Rumia setup steps</a>. The native adapter supports iOS 16.1 and later.</p>
 <p>For Dioxus, set <code>NSSupportsLiveActivities = true</code> in the app plist and embed a matching WidgetKit extension. Rumia’s example targets iOS 16.2. Its build script reads the resolved Swift renderer from Cargo metadata, builds the extension and embeds it in the simulator app. <a href="https://github.com/1eedaegon/rumia/tree/main/examples/mobile/ios">Extension source and embed script ↗</a></p>

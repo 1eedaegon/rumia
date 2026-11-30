@@ -55,9 +55,10 @@ export function progressActivity({ key, title }) {
   );
 }
 
-export function layoutActivity({ key, layout }) {
+export function layoutActivity({ key, layout, styles }) {
   return session(
     values => startLayout({ activityKey: key, schemaVersion: 2, layout,
+      ...(styles === undefined ? {} : { styles }),
       fallback: 'notification', snapshot: { revision: 0, values } }),
     (id, revision, values) => updateLayout({ id, snapshot: { revision, values } }),
     endLayout,

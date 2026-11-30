@@ -2,7 +2,7 @@
 use crate::{LiveActivity, Result, session::Session, use_live_activity};
 use dioxus_core::use_hook;
 use liveactivity::{LayoutEndInput, LayoutSnapshot, LayoutStartInput, LayoutUpdateInput};
-use std::rc::Rc;
+use std::{collections::BTreeMap, rc::Rc};
 
 pub use liveactivity::activitykit::{Values, layout::*, values};
 pub use liveactivity::{Bound, Layout, LayoutActivityRecord};
@@ -20,9 +20,19 @@ struct Card {
 
 impl LayoutActivity {
     pub async fn start(&self, values: Values) -> Result<LayoutActivityRecord> {
+        self.start_with_styles(values, BTreeMap::new()).await
+    }
+
+    /// Start a generation with native styles referenced by name in its layout.
+    pub async fn start_with_styles(
+        &self,
+        values: Values,
+        styles: BTreeMap<String, Style>,
+    ) -> Result<LayoutActivityRecord> {
         let p = &self.0;
         let snapshot = LayoutSnapshot::new(0, values.into_inner());
-        let input = LayoutStartInput::new(p.key.as_str(), p.layout.clone(), snapshot);
+        let mut input = LayoutStartInput::new(p.key.as_str(), p.layout.clone(), snapshot);
+        input.styles = (!styles.is_empty()).then_some(styles);
         p.session.start(p.live.start_layout(input)).await
     }
 

@@ -1,6 +1,6 @@
 # Delivery in Dioxus
 
-A three-button sequence drives a Rumia progress activity. Select **Use custom layout** before starting to exercise the native layout hook with the same delivery events. Start the parcel, mark it delivered, then end the activity. The engine keeps the activity key and revisions consistent with the [Tauri example](../tauri/delivery.js).
+On iPhone the example opens with a styled courier Lock Screen card. Android starts with the progress template and offers **Use custom layout**. Select **Use progress template** before starting to try the basic activity instead. Start the parcel, mark it delivered, then end the activity. The engine keeps the activity key and revisions consistent with the [Tauri example](../tauri/delivery.js).
 
 Use Dioxus CLI 0.7.10 and Rust 1.96. Run platform build commands in this directory. Rumia's provider also accepts a builder with an event sink for custom layouts. Android actions stored while the app is away must be drained with `live.sync_events().await` on return. To support iOS button intents in a shipping app, link ActivityKitIntent and its metadata into the app target. Both modes use the same app root provider.
 

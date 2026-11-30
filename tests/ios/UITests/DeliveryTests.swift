@@ -4,22 +4,41 @@ final class DeliveryTests: XCTestCase {
     func testDeliveryFromStartToEnd() {
         let app = XCUIApplication(bundleIdentifier: "dev.rumia.delivery")
         app.launch()
-        runDelivery(app)
-        app.buttons["Use custom layout"].tap()
+        runDelivery(app, inspectCard: true)
+        app.buttons["Use progress template"].tap()
         runDelivery(app)
     }
 
-    private func runDelivery(_ app: XCUIApplication) {
+    private func runDelivery(_ app: XCUIApplication, inspectCard: Bool = false) {
         let start = app.buttons["Start delivery"]
         XCTAssertTrue(start.waitForExistence(timeout: 30))
         start.tap()
         let update = app.buttons["Mark delivered"]
         XCTAssertTrue(update.waitForExistence(timeout: 15), app.debugDescription)
+        if inspectCard { captureCard("Arrives 14:32", in: app) }
         update.tap()
         let end = app.buttons["End activity"]
         XCTAssertTrue(end.waitForExistence(timeout: 15), app.debugDescription)
+        if inspectCard { captureCard("Delivered 14:29", in: app) }
         end.tap()
         XCTAssertTrue(start.waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Ended"].exists)
+    }
+
+    private func captureCard(_ headline: String, in app: XCUIApplication) {
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let top = app.coordinate(withNormalizedOffset: .init(dx: 0.12, dy: 0.01))
+        top.press(forDuration: 0.15, thenDragTo: app.coordinate(withNormalizedOffset: .init(dx: 0.12, dy: 0.82)))
+        let allow = board.buttons["Allow"].firstMatch
+        if allow.waitForExistence(timeout: 3) { allow.tap() }
+        let text = board.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", headline)).firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 15), board.debugDescription)
+        let capture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        capture.name = headline
+        capture.lifetime = .keepAlways
+        add(capture)
+        XCUIDevice.shared.press(.home)
+        app.activate()
     }
 }

@@ -56,7 +56,7 @@ impl DeliveryStage {
 fn Delivery() -> Element {
     let parcel = use_progress_activity("rumia:parcel", "Parcel")?;
     let card = use_layout_activity("rumia:parcel-card", card::parcel_layout)?;
-    let mut custom = use_signal(|| false);
+    let mut custom = use_signal(|| cfg!(target_os = "ios"));
     let mut stage = use_signal(|| DeliveryStage::Ready);
     let mut busy = use_signal(|| false);
     let mut status = use_signal(|| "Ready".to_string());

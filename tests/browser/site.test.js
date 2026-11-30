@@ -18,18 +18,27 @@ after(async () => browser?.close());
 
 function checkDither(buffer) {
   const { data, width, height } = PNG.sync.read(buffer);
-  let light = 0, dark = 0;
-  for (let i = 0; i < data.length; i += 4) {
-    assert.ok(Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) <= 1);
-    if (data[i] > 180) light++;
-    if (data[i] < 55) dark++;
+  const shades = new Set();
+  for (let y = Math.ceil(height * 0.49); y < height * 0.68; y++) {
+    for (let x = Math.ceil(width * 0.55); x < width * 0.83; x++) {
+      const i = (y * width + x) * 4;
+      assert.ok(Math.max(...data.subarray(i, i + 3)) - Math.min(...data.subarray(i, i + 3)) <= 1);
+      shades.add(data[i]);
+    }
   }
-  assert.ok(light > width * height * 0.04 && dark > width * height * 0.4, 'art contains both ink and highlights');
+  assert.ok(Math.max(...shades) - Math.min(...shades) >= 70, 'parcel face retains its dither pattern');
 }
 
 async function checkGuides(page, width) {
   await page.keyboard.press('Tab');
   assert.equal(await page.locator(':focus').getAttribute('href'), '#main');
+  const header = page.getByRole('navigation', { name: 'Main navigation' });
+  await header.getByRole('link', { name: 'Features', exact: true }).click();
+  assert.equal(await header.getByRole('link', { name: 'Features' }).getAttribute('aria-current'), 'page');
+  await page.locator('article').getByRole('link', { name: 'Appearance' }).click();
+  assert.equal(new URL(page.url()).hash, '#styles');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  await page.goto(url);
   await page.getByRole('link', { name: 'Get started', exact: true }).click();
   const contents = page.getByRole('navigation', { name: 'Documentation' });
   for (const [name, sample] of [
@@ -55,9 +64,9 @@ async function checkDeliveryPreview(page, width) {
   const button = preview.getByRole('button');
   const stage = preview.locator('[aria-current="step"]');
   for (const [step, action, command] of [
-    ['On the way', 'Mark delivered', "parcel.start('On the way', 0.2)"],
-    ['Delivered', 'End activity', "parcel.update('Delivered', 1)"],
-    ['Dismissed', 'Replay delivery', 'parcel.end()'],
+    ['On the way', 'Mark delivered', 'startCard()'],
+    ['Delivered', 'End activity', 'deliverCard()'],
+    ['Dismissed', 'Replay delivery', 'dismissCard()'],
   ]) {
     assert.equal(await stage.innerText(), step);
     assert.equal(await button.innerText(), action);
@@ -66,9 +75,14 @@ async function checkDeliveryPreview(page, width) {
     if (step === 'Dismissed') {
       assert.equal(await meter.count(), 0);
       assert.ok(await preview.getByText('Activity ended', { exact: true }).isVisible());
-      assert.ok(!(await preview.locator('.parcel').isVisible()));
+      assert.ok(!(await preview.locator('.courier-card').isVisible()));
+      assert.ok(!(await preview.locator('.compact-island').isVisible()));
     } else {
-      assert.equal(await meter.getAttribute('value'), step === 'Delivered' ? '100' : '20');
+      const delivered = step === 'Delivered';
+      assert.equal(await meter.getAttribute('value'), delivered ? '100' : '60');
+      assert.equal(await preview.locator('.courier-time').innerText(), delivered ? '14:29' : '14:32');
+      assert.equal(await preview.locator('.courier-detail').innerText(), delivered ? 'Left at reception' : 'Seongsu → Yeonnam');
+      assert.equal(await preview.locator('.compact-value').innerText(), delivered ? '✓' : '12m');
       assert.equal(await preview.locator('.delivery-check').isVisible(), step === 'Delivered');
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
@@ -98,6 +112,8 @@ for (const [width, height] of [[320,740], [390,844], [768,1024], [1440,900]]) {
       await checkGuides(page, width);
       await checkDeliveryPreview(page, width);
       const result = page.locator('#preview');
+      assert.match(await result.locator('pre').innerText(), /deliverCard/);
+      assert.ok(await result.getByRole('img', { name: /^Arrives 14:32/ }).isVisible());
       const figures = result.locator('figure img');
       assert.equal(await figures.count(), 2);
       for (const img of await figures.all()) {

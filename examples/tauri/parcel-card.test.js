@@ -19,13 +19,26 @@ test('a custom parcel card binds the changing values and reuses its generation I
   const [start, update, end] = calls.map(([, input]) => input);
   assert.equal(start.schemaVersion, 2);
   assert.equal(start.layout.lockScreen.type, 'vstack');
-  assert.deepEqual(start.layout.lockScreen.children, [
-    { type: 'text', value: 'Parcel' },
-    { type: 'text', bind: 'status' },
-    { type: 'progress', bind: 'done' },
-  ]);
-  assert.equal(start.snapshot.values.status, 'On the way');
-  assert.equal(start.snapshot.values.done, 0.2);
-  assert.deepEqual(update, { id, snapshot: { revision: 1, values: { status: 'Delivered', done: 1 } } });
+  const { lockScreen, island } = start.layout;
+  assert.equal(start.styles[lockScreen.style].padding, 16);
+  const [heading, detail] = lockScreen.children[0].children[0].children;
+  assert.equal(heading.bind, 'headline');
+  assert.equal(start.styles[heading.style].size, 30);
+  assert.equal(detail.bind, 'detail');
+  const stamp = lockScreen.children[0].children.at(-1);
+  assert.equal(stamp.children[0].type, 'path');
+  assert.equal(stamp.children[1].unless, 'received');
+  assert.equal(stamp.children[2].if, 'received');
+  assert.equal(lockScreen.children[1].bind, 'done');
+  assert.equal(start.layout.background, '#181818');
+  assert.equal(island.compactTrailing.bind, 'compact');
+  assert.equal(island.minimal.bind, 'done');
+  assert.equal(island.expanded.bottom.bind, 'detail');
+  assert.deepEqual(start.snapshot.values, {
+    headline: 'Arrives 14:32', detail: 'Seongsu → Yeonnam', compact: '12m', done: 0.6, received: false,
+  });
+  assert.deepEqual(update, { id, snapshot: { revision: 1, values: {
+    headline: 'Delivered 14:29', detail: 'Left at reception', compact: '✓', done: 1, received: true,
+  } } });
   assert.deepEqual(end, { id, policy: { kind: 'immediate' } });
 });

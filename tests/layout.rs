@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use rumia::layout::{Bound, Layout, progress, text, values, vstack};
+use rumia::layout::{Bound, Layout, Style, progress, text, values, vstack};
 use rumia::liveactivity::{LiveActivity, block_on, testkit};
 use rumia::{provide_live_activity, use_layout_activity};
 
@@ -18,7 +18,7 @@ fn a_dioxus_layout_surfaces_unsupported_backends_and_stays_idle() {
     fn Card() -> Element {
         let card = use_layout_activity("parcel:card", || {
             Layout::new(vstack([
-                text("Parcel"),
+                text("Parcel").style("title"),
                 text(Bound::key("status")),
                 progress("done"),
             ]))
@@ -27,8 +27,16 @@ fn a_dioxus_layout_surfaces_unsupported_backends_and_stays_idle() {
         use_hook(|| {
             block_on(async {
                 assert!(card.end().await.is_err());
-                let error = card
+                let missing_style = card
                     .start(values! { "status" => "On the way", "done" => 0.2 })
+                    .await
+                    .unwrap_err();
+                assert_eq!(missing_style.code, "INVALID_INPUT");
+                let error = card
+                    .start_with_styles(
+                        values! { "status" => "On the way", "done" => 0.2 },
+                        [("title".to_owned(), Style::new().size(30.0))].into(),
+                    )
                     .await
                     .unwrap_err();
                 assert_eq!(error.code, "UNSUPPORTED_FEATURE");

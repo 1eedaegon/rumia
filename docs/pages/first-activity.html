@@ -5,6 +5,7 @@
 <p>In Dioxus, call the hook unconditionally inside the component, above the <code>rsx!</code> block.</p>
 <!-- example examples/mobile/src/main.rs | let parcel = use_progress_activity | let card = -->
 <h2>2. Start, then inspect the device</h2>
+<p>The iPhone example opens with the <a href="layouts.html">courier Lock Screen card</a>. Select <strong>Use progress template</strong> to follow this walkthrough.</p>
 <p>Call <code>parcel.start("On the way", 0.2)</code> from a user action and await it. On Android, allow notifications when prompted. Open the iPhone Lock Screen or expand the Android notification shade and look for “Parcel” and a one-fifth-full bar.</p>
 <div class="captures"><figure><figcaption>iOS 18 · iPhone 16 simulator</figcaption><div><img src="../assets/parcel-ios.png" alt="Parcel Live Activity showing On the way at 20 percent"></div></figure><figure><figcaption>Android API 36 · emulator</figcaption><div><img src="../assets/parcel-android.png" alt="Parcel ongoing notification showing On the way with a progress bar"></div></figure></div>
 <h2>3. Update and finish</h2>

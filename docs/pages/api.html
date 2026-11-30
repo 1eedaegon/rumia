@@ -2,7 +2,7 @@
 <h2>Constructors</h2>
 <dl><dt><code>provide_rumia()</code></dt><dd>Mounts the native connection in a Dioxus root. Use <code>provide_live_activity(factory)</code> for a custom backend in tests.</dd>
 <dt><code>progressActivity({ key, title })</code> · <code>use_progress_activity(key, title)</code></dt><dd>Create a Tauri or Dioxus progress handle. Keys identify the work. Titles are fixed for the lifetime of the handle.</dd>
-<dt><code>layoutActivity({ key, layout })</code> · <code>use_layout_activity(key, make_layout)</code></dt><dd>Create a Tauri or Dioxus layout handle. The Dioxus initializer builds the native tree once at mount.</dd></dl>
+<dt><code>layoutActivity({ key, layout })</code> · <code>use_layout_activity(key, make_layout)</code></dt><dd>Create a Tauri or Dioxus layout handle. The Dioxus initializer builds the native tree once at mount. For native typography and spacing, pass a <code>styles</code> map alongside <code>layout</code> in Tauri, or call <code>start_with_styles(values, styles)</code> in Dioxus.</dd></dl>
 <h2>Lifecycle</h2>
 <dl><dt><code>start(status, progress)</code></dt><dd>Start a progress activity with a short status and a fraction from 0 to 1. A layout handle instead takes a complete map of bound values.</dd>
 <dt><code>update(status, progress)</code></dt><dd>Update the active generation. For a layout, pass every bound value. Rumia advances the revision after the native operation succeeds.</dd>
