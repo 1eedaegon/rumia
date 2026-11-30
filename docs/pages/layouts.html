@@ -1,15 +1,33 @@
-<p class="deck">Follow courier R–0417 from Seongsu to Yeonnam. Its Lock Screen card shows the expected arrival and route. At delivery, the same card shows the handoff time and where to collect the parcel. A layout handle has the same start, update and end lifecycle as a progress activity.</p>
 <h2 id="lock-screen">iPhone Lock Screen</h2>
-<p>The card keeps the headline and handoff detail in the same position. At delivery, a check replaces the route arrow and the progress track fills. These 371-point previews use the example’s start and update values with the SwiftUI layout renderer on macOS. The preview draws the linear track from the same progress value. On iPhone, WidgetKit draws the system progress control.</p>
+<p>Courier card at dispatch and handoff. SwiftUI previews use the example’s progress values. WidgetKit draws the progress bar on iPhone.</p>
 <div class="captures">
   <figure><figcaption><strong>On the way</strong><span>Lock Screen · SwiftUI preview</span></figcaption><div><img src="../assets/courier-dispatch.png" alt="Arrives 14:32, Seongsu to Yeonnam, with a route arrow, remaining time and partially filled delivery track"></div></figure>
   <figure><figcaption><strong>Handed off</strong><span>Lock Screen · SwiftUI preview</span></figcaption><div><img src="../assets/courier-handoff.png" alt="Delivered 14:29, left at reception, with a checkmark on the route map and a full delivery track"></div></figure>
 </div>
-<h2>Tauri · TSX</h2>
-<p>Enable TypeScript’s <code>react-jsx</code> transform. Use Rumia’s JSX import source in the layout file. Call <code>startCard()</code> at dispatch, <code>deliverCard()</code> at handoff and <code>dismissCard()</code> when tracking ends. The compact Island changes from <code>12m</code> to a checkmark. The minimal Island fills a progress ring.</p>
-<!-- example examples/tauri/parcel-card.tsx -->
-<h2>Dioxus · native layout</h2>
-<p>In the app view, RSX renders the controls. The native card is a Rust tree built by the hook’s initializer. Bind the same keys to values on every update.</p>
+<h2 id="route-map">Route map SVGs</h2>
+<p><a href="../assets/RouteTransit.svg" download>RouteTransit.svg</a> · <a href="../assets/RouteHandoff.svg" download>RouteHandoff.svg</a></p>
+<!-- tauri -->
+<p>Save both SVGs in the app root. Add them to the iOS widget:</p>
+<pre><code>npx rumia setup --asset RouteTransit.svg --asset RouteHandoff.svg</code></pre>
+<!-- example examples/tauri/parcel-card.tsx | function RouteMap | const card = -->
+<p>Place <code>&lt;RouteMap /&gt;</code> in the card. Set <code>received</code> to true at handoff.</p>
+<!-- /tauri -->
+<!-- dioxus -->
+<p>Add each SVG as a universal image set in the widget target’s asset catalog. The mobile example includes both sets.</p>
+<!-- example examples/mobile/src/card.rs | fn route_map() | pub fn parcel_layout -->
+<p>Place <code>route_map()</code> in the card. Set <code>received</code> to true at handoff.</p>
+<!-- /dioxus -->
+<!-- tauri -->
+<h2>Bind the layout</h2>
+<p>Import the TSX nodes from <code>@1eedaegon/rumia/jsx</code>. Pass the tree and named styles to <code>layoutActivity</code>.</p>
+<!-- example examples/tauri/parcel-card.tsx | export function startCard -->
+<p><a href="https://github.com/1eedaegon/rumia/blob/main/examples/tauri/parcel-card.tsx">Full TSX layout ↗</a></p>
+<!-- /tauri -->
+<!-- dioxus -->
+<h2>Bind the layout</h2>
 <!-- example examples/mobile/src/main.rs | let card = use_layout_activity | let mut custom -->
-<!-- example examples/mobile/src/card.rs -->
-<p>iOS draws the card’s tree. Android uses the headline and detail as notification title and status, with the same progress value. The iPhone app opens with this layout selected. In the Android example, choose <strong>Use custom layout</strong> before starting. Tap <strong>Start delivery</strong>, lock the iPhone, then return to the app and tap <strong>Mark delivered</strong> to see the handoff state.</p>
+<p>Build the tree with <code>rumia::layout</code>. Start with <code>start_with_styles</code>. Pass the complete value map on update.</p>
+<!-- example examples/mobile/src/card.rs | card.update(values! | Ok((Self::Delivered -->
+<p><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/card.rs">Full Rust layout ↗</a></p>
+<!-- /dioxus -->
+<p><a href="components/index.html">Component reference ↗</a></p>

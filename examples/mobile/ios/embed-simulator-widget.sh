@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 work=target/widget-project
 mkdir -p "$work"
 cp ios/Widget.swift ios/project.yml "$work"
+ditto ios/Courier.xcassets "$work/Courier.xcassets"
 manifest=$(cargo metadata --locked --format-version 1 | jq -er '.packages[] | select(.name == "activitykit") | .manifest_path')
 ln -sfn "$(dirname "$manifest")/swift" "$work/ActivityKit"
 xcodegen generate --spec "$work/project.yml"

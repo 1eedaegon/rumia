@@ -1,9 +1,9 @@
 use crate::DeliveryStage;
 use rumia::LayoutActivity;
 use rumia::layout::{
-    Accessibility, Bound, ColorName, Font, FontDesign, FontWeight, Frame, HorizontalAlignment,
-    IndicatorKind, Island, IslandExpanded, Layout, Node, Style, hstack, path, progress, spacer,
-    symbol, text, values, vstack, zstack,
+    Accessibility, Bound, ColorName, ContentMode, Font, FontDesign, FontWeight, Frame,
+    HorizontalAlignment, ImageSource, IndicatorKind, Island, IslandExpanded, Layout, Node, Style,
+    hstack, image, progress, spacer, symbol, text, values, vstack, zstack,
 };
 use std::collections::BTreeMap;
 
@@ -31,8 +31,6 @@ fn courier_styles() -> BTreeMap<String, Style> {
                 .design(FontDesign::Monospaced)
                 .color("#BDBDBD"),
         ),
-        ("blocks", Style::new().color("#464646")),
-        ("ink", Style::new().color(ColorName::White)),
         (
             "map",
             Style::new().frame(Frame::new().width(64.0).height(46.0)),
@@ -45,12 +43,17 @@ fn courier_styles() -> BTreeMap<String, Style> {
 }
 
 fn route_map() -> Node {
-    let bounds = [64.0, 46.0];
+    let asset = |name| {
+        image(ImageSource::asset(name))
+            .resizable()
+            .content_mode(ContentMode::Fit)
+    };
     zstack([
-        path("M2 3h13v8H2z M20 3h16v8H20z M41 3h20v8H41z M2 16h9v12H2z M16 16h14v7H16z M35 16h12v7H35z M52 16h9v13H52z M2 33h14v11H2z M21 29h10v15H21z M36 29h11v15H36z M52 34h9v10H52z", bounds).style("blocks"),
-        path("M5 30H14L19 25H32L39 14H54 M50 10L55 14L50 18", bounds).stroke(2.5).style("ink").unless("received"),
-        path("M19 23L28 32L47 13", bounds).stroke(4.0).style("ink").when("received"),
-    ]).style("map").accessibility(Accessibility::new().hidden())
+        asset("RouteTransit").unless("received"),
+        asset("RouteHandoff").when("received"),
+    ])
+    .style("map")
+    .accessibility(Accessibility::new().hidden())
 }
 
 pub fn parcel_layout() -> Layout {

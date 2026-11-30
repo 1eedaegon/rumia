@@ -1,23 +1,26 @@
-"""Render the GitHub Pages site with code from the runnable examples."""
+"""Render both framework editions as static GitHub Pages documents."""
 from html import escape
 from pathlib import Path
+from posixpath import relpath
 import re
 import shutil
 from textwrap import dedent
+from urllib.parse import urlsplit
+
+import components
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 OUT = ROOT / "target/pages"
 SOURCE = "https://github.com/1eedaegon/rumia/blob/main/"
+FRAMEWORKS = {"tauri": "Tauri", "dioxus": "Dioxus"}
 GROUPS = {
-    "Getting started": [("introduction", "Introduction"), ("features", "Features & settings"),
-                        ("installation", "Installation"),
-                        ("first-activity", "First activity")],
-    "Frameworks": [("tauri", "Tauri"), ("dioxus", "Dioxus")],
-    "Platforms": [("ios", "iOS"), ("android", "Android")],
-    "Build with Rumia": [("layouts", "Custom layouts"), ("api", "API reference")],
+    "Getting started": [("introduction", "Introduction"), ("installation", "Installation"), ("first-activity", "First activity")],
+    "Guides": [("usage", "App integration"), ("layouts", "Custom layouts"), ("ios", "iOS"), ("android", "Android")],
+    "Components": [("components/index", "Overview"), *((f"components/{n.slug}", n.name) for n in components.NODES.values())],
+    "Reference": [("features", "Features & settings"), ("api", "Session API")],
 }
-PAGES = [page for group in GROUPS.values() for page in group]
+PAGES = [(slug, title, group) for group, entries in GROUPS.items() for slug, title in entries]
 
 
 def example(match):
@@ -35,38 +38,90 @@ def example(match):
             f'<pre tabindex="0"><code data-source="{path}">{code}</code></pre></div>')
 
 
-def navigation(current):
+def route(framework, slug):
+    if slug == "usage":
+        return Path("docs") / f"{framework}.html"  # Existing guide URLs.
+    folder = Path("docs") if framework == "tauri" else Path("docs/dioxus")
+    return folder / f"{slug}.html"
+
+
+def page_link(current, framework, slug, label, active=False):
+    href = relpath(route(framework, slug), current.parent)
+    state = ' aria-current="page"' if active else ''
+    return f'<a href="{href}"{state}>{escape(label)}</a>'
+
+
+def navigation(current, framework, slug):
     groups = []
-    for group, pages in GROUPS.items():
-        links = []
-        for slug, title in pages:
-            state = ' aria-current="page"' if slug == current else ''
-            links.append(f'<a href="{slug}.html"{state}>{escape(title)}</a>')
-        groups.append(f'<div><strong>{group}</strong>{"".join(links)}</div>')
+    for group, entries in GROUPS.items():
+        if group == "Components" and not slug.startswith("components/"):
+            entries = entries[:1]
+        links = "".join(page_link(current, framework, key, label, key == slug) for key, label in entries)
+        groups.append(f'<div><strong>{group}</strong>{links}</div>')
     return '<nav id="contents" aria-label="Documentation">' + "".join(groups) + '</nav>'
 
 
-def render(text):
-    return re.sub(r'<!-- example (.+?) -->', example, text)
+def body_source(framework, slug):
+    if slug == "components/index":
+        return components.overview(framework)
+    if slug.startswith("components/"):
+        return components.reference(components.NODES[slug.split("/")[1]], framework)
+    name = framework if slug == "usage" else slug
+    source = (ROOT / f"docs/pages/{name}.html").read_text()
+    return re.sub(r"<!-- (tauri|dioxus) -->(.*?)<!-- /\1 -->",
+                  lambda m: m[2] if m[1] == framework else "", source, flags=re.S)
+
+
+def render_body(source, current, framework):
+    def resolve(match):
+        attr, value = match.groups()
+        url = urlsplit(value)
+        if url.scheme or not url.path:
+            return match[0]
+        if url.path.startswith("../assets/"):
+            dest = Path("docs") / url.path
+        else:
+            dest = route(framework, url.path.removesuffix(".html"))
+        href = relpath(dest, current.parent)
+        return f'{attr}="{href}' + (f'#{url.fragment}' if url.fragment else '') + '"'
+    body = re.sub(r'(href|src)="([^"]+)"', resolve, source)
+    return re.sub(r'<!-- example (.+?) -->', example, body)
+
+
+def write_page(template, framework, index):
+    slug, title, group = PAGES[index]
+    current = route(framework, slug)
+    switch = "".join(
+        page_link(current, key, slug, name, key == framework)
+        for key, name in FRAMEWORKS.items()
+    )
+    header = "".join(page_link(current, framework, key, label, key == slug) for key, label in (
+        ("introduction", "Docs"), ("components/index", "Components"), ("features", "Features")))
+    pagination = []
+    for i, direction in ((index - 1, "Previous"), (index + 1, "Next")):
+        if 0 <= i < len(PAGES):
+            key, label, _ = PAGES[i]
+            pagination.append(page_link(current, framework, key, f"{direction} · {label}"))
+    output = OUT / current
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(template.format(
+        framework=framework, framework_name=FRAMEWORKS[framework], switch=switch, header=header,
+        root=relpath(".", current.parent), title=escape(title), group=group,
+        contents=navigation(current, framework, slug), body=render_body(body_source(framework, slug), current, framework),
+        pagination="".join(pagination),
+    ))
 
 
 def main():
     shutil.copytree(SITE, OUT, dirs_exist_ok=True)
-    (OUT / "index.html").write_text(render((SITE / "index.html").read_text()))
-    directory = OUT / "docs"
-    directory.mkdir(exist_ok=True)
+    catalog = ROOT / "examples/mobile/ios/Courier.xcassets"
+    for asset in catalog.glob("*.imageset/*.svg"):
+        shutil.copyfile(asset, OUT / "assets" / asset.name)
+    (OUT / "index.html").write_text(re.sub(r'<!-- example (.+?) -->', example, (SITE / "index.html").read_text()))
     template = (ROOT / "docs/template.html").read_text()
-    for i, (slug, title) in enumerate(PAGES):
-        body = (ROOT / f"docs/pages/{slug}.html").read_text()
-        group = next(name for name, pages in GROUPS.items() if (slug, title) in pages)
-        links = []
-        for j, direction in ((i - 1, 'Previous'), (i + 1, 'Next')):
-            if 0 <= j < len(PAGES):
-                dest, label = PAGES[j]
-                links.append(f'<a href="{dest}.html">{direction} · {escape(label)}</a>')
-        tokens = dict(features_current=' aria-current="page"' if slug == "features" else "", title=escape(title), group=group, contents=navigation(slug),
-                      body=render(body), pagination="".join(links))
-        (directory / f"{slug}.html").write_text(template.format_map(tokens))
+    for framework in FRAMEWORKS:
+        for index in range(len(PAGES)):
+            write_page(template, framework, index)
 
 
 if __name__ == "__main__":

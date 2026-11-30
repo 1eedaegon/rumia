@@ -26,9 +26,10 @@ test('a custom parcel card binds the changing values and reuses its generation I
   assert.equal(start.styles[heading.style].size, 30);
   assert.equal(detail.bind, 'detail');
   const stamp = lockScreen.children[0].children.at(-1);
-  assert.equal(stamp.children[0].type, 'path');
-  assert.equal(stamp.children[1].unless, 'received');
-  assert.equal(stamp.children[2].if, 'received');
+  assert.deepEqual(stamp.children.map(node => node.type), ['image', 'image']);
+  assert.deepEqual(stamp.children.map(node => node.source.asset), ['RouteTransit', 'RouteHandoff']);
+  assert.equal(stamp.children[0].unless, 'received');
+  assert.equal(stamp.children[1].if, 'received');
   assert.equal(lockScreen.children[1].bind, 'done');
   assert.equal(start.layout.background, '#181818');
   assert.equal(island.compactTrailing.bind, 'compact');

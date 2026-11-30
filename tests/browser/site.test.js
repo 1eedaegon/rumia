@@ -41,21 +41,27 @@ async function checkGuides(page, width) {
   await page.goto(url);
   await page.getByRole('link', { name: 'Get started', exact: true }).click();
   const contents = page.getByRole('navigation', { name: 'Documentation' });
-  for (const [name, sample] of [
-    ['Installation', /npm install github:1eedaegon\/rumia/],
-    ['First activity', /parcel.start/],
-    ['Dioxus', /use_progress_activity/],
-    ['Tauri', /progressActivity/],
-    ['Custom layouts', /use_layout_activity/],
-    ['API reference', /revision/],
-  ]) {
-    await contents.getByRole('link', { name, exact: true }).click();
-    assert.match(await page.locator('article').innerText(), sample);
-    assert.equal(await page.locator('h1').count(), 1);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    assert.equal(await contents.getByRole('link', {name, exact: true}).getAttribute('aria-current'), 'page');
-    if (name === 'Dioxus') await page.screenshot({ path: resolve(artifacts, `usage-${width}.png`) });
-  }
+  const frameworks = header.getByRole('group', { name: 'Framework' });
+  const selected = () => frameworks.locator('[aria-current="page"]').innerText();
+  assert.equal(await selected(), 'Tauri');
+  assert.match(await page.locator('article').innerText(), /npm install github:1eedaegon\/rumia/);
+  await frameworks.getByRole('link', { name: 'Dioxus' }).click();
+  assert.match(await page.locator('article').innerText(), /cargo add/);
+  await contents.getByRole('link', { name: 'First activity' }).click();
+  assert.match(await page.locator('article').innerText(), /use_progress_activity/);
+  await header.getByRole('link', { name: 'Components' }).click();
+  await page.locator('article').getByRole('link', { name: 'Text', exact: true }).click();
+  assert.match(await page.locator('article pre').innerText(), /text\(Bound::key/);
+  await page.reload();
+  assert.equal(await selected(), 'Dioxus');
+  await frameworks.getByRole('link', { name: 'Tauri' }).focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('h1').innerText(), 'Text');
+  assert.match(await page.locator('article pre').innerText(), /<Text bind=/);
+  assert.equal(await selected(), 'Tauri');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  await page.goBack();
+  assert.equal(await selected(), 'Dioxus');
   await page.goto(url);
 }
 

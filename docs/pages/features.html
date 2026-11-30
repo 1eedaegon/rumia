@@ -1,111 +1,98 @@
-<p class="deck">Choose what to display, where it appears and how it changes. Each section below names the setting, the values it accepts and the API that reads it.</p>
 <div class="feature-index" aria-label="Sections">
-<a href="#sessions">Activities</a><a href="#regions">Surfaces</a><a href="#components">Components</a><a href="#node-options">Visibility and interactions</a><a href="#styles">Appearance</a><a href="#native-options">Native requests</a><a href="#android-content">Android notifications</a><a href="#setup">Host setup</a>
+<a href="#sessions">Sessions</a><a href="#regions">Surfaces</a><a href="#components">Components</a><a href="#node-options">Node settings</a><a href="#styles">Appearance</a><a href="#native-options">Native requests</a><a href="#android-content">Android</a><a href="#setup">Host setup</a>
 </div>
-
-<h2 id="sessions">Activities and live values</h2>
+<h2 id="sessions">Sessions</h2>
 <dl class="setting-list">
-<dt>Progress activity</dt><dd>In Tauri, call <code>progressActivity({ key, title })</code>. In Dioxus, call <code>use_progress_activity(key, title)</code>. The title stays fixed for the handle. Pass a status and progress from <code>0</code> to <code>1</code> on start and update. A title accepts 1–120 characters and a status 1–240.</dd>
-<dt>Custom card</dt><dd>Use <code>layoutActivity({ key, layout })</code> in Tauri or <code>use_layout_activity(key, make_layout)</code> in Dioxus. The tree stays fixed for a generation. Bind the parts that change to named values.</dd>
-<dt>Keys and bindings</dt><dd>Give each task a key of 1–128 ASCII bytes, starting with a letter or digit. The remaining characters may also include a period, underscore, colon or hyphen. A card accepts up to 32 value keys. Each starts with an ASCII letter and contains up to 32 ASCII letters, digits or underscores. Supply a string (up to 1000 characters), a finite number from −8.64 × 10¹⁵ to 8.64 × 10¹⁵, or a boolean. <code>liveActivityTemplate</code> is reserved.</dd>
-<dt>Start, update, end</dt><dd><code>start</code> opens a generation. <code>update</code> keeps its native ID and sends the complete content with a higher revision. On a layout update, send all original keys with the same value types. <code>end</code> requests immediate dismissal. You can then start another generation on that handle.</dd>
-<dt>Concurrency and retries</dt><dd>Calls on a handle run one at a time. A failed update leaves the last accepted revision intact for a retry. Keep the handle for the life of the task. In Dioxus its clones share the activity across event handlers.</dd>
-<dt>Read the result</dt><dd>Each successful call returns the ID, snapshot, backend, state, visibility and promotion outcome. Inspect <code>degradedFeatures</code> in JavaScript or <code>degraded_features</code> in Rust to see what the OS omitted. Visibility can be <code>unknown</code> after success.</dd>
+<!-- tauri -->
+<dt>Handles</dt><dd><code>progressActivity({ key, title })</code> or <code>layoutActivity({ key, layout, styles })</code>. Styles are optional.</dd>
+<!-- /tauri -->
+<!-- dioxus -->
+<dt>Handles</dt><dd><code>use_progress_activity(key, title)?</code> or <code>use_layout_activity(key, make_layout)?</code>.</dd>
+<!-- /dioxus -->
+<dt>Progress</dt><dd>Title 1–120 characters, status 1–240, fraction 0–1.</dd>
+<dt>Activity key</dt><dd>1–128 ASCII letters, digits, periods, underscores, colons or hyphens. Start with a letter or digit.</dd>
+<dt>Layout values</dt><dd>Up to 32 keys. Start with an ASCII letter, then letters, digits or underscores (32 characters total). <code>liveActivityTemplate</code> is reserved. Values accept booleans, strings up to 1000 characters and finite numbers within ±8.64 × 10¹⁵.</dd>
+<dt>Updates</dt><dd>Send every original key with its original type. Read the ID, revision, visibility, promotion and degraded features from the returned record. <a href="api.html">Session API</a></dd>
 </dl>
 
-<h2 id="regions">Lock Screen, Dynamic Island and small displays</h2>
-<p>Set these fields on the layout supplied to either framework. Names below use the JavaScript spelling. Dioxus builds the corresponding native tree with <code>rumia::layout</code>.</p>
+<h2 id="regions">Surfaces</h2>
+<p>Field names below use the native request format.</p>
 <dl class="setting-list">
-<dt><code>lockScreen</code></dt><dd>Required root node. iPhone draws this tree on the Lock Screen. Android reads its visible nodes in order to select a title, status, progress or timer and notification actions.</dd>
-<dt><code>island.expanded</code></dt><dd>Supply <code>leading</code>, <code>trailing</code>, <code>center</code> and/or <code>bottom</code> trees. Give a region a <code>priority</code> from 0–100 for available width (default 0). <code>belowIfTooWide</code> moves an oversized leading or trailing region below the camera.</dd>
-<dt><code>island.compactLeading</code>, <code>compactTrailing</code>, <code>minimal</code></dt><dd>Choose content for a compact or minimal Island. By default, expanded uses the Lock Screen tree at the bottom, compact leading and minimal use its first symbol or a filled circle, and compact trailing is empty. Requires a compatible iPhone.</dd>
-<dt><code>island.margins</code></dt><dd>Override the system margin separately for expanded, compact leading, compact trailing and minimal presentations. Use one inset or four in top, leading, bottom, trailing order.</dd>
-<dt><code>background</code>, <code>keyline</code>, <code>url</code></dt><dd>Set the card background, Island outline color or URL opened by tapping the activity. Each accepts a literal or a value binding. Colors accept a named color, <code>#RRGGBB</code>, <code>#RRGGBBAA</code>, or a pair of light and dark hex colors.</dd>
-<dt><code>small</code> and StandBy</dt><dd>Supply a small tree for a paired Apple Watch Smart Stack (iOS 18+) or CarPlay (iOS 26+). Enable <code>ActivityKitSmallFamily</code> in the widget extension. For StandBy on iOS 17+, use <code>ifFullscreen</code> on nodes in the Lock Screen tree.</dd>
+<dt><code>lockScreen</code></dt><dd>Required root. Android projects its visible text, progress, timer, image and actions into a notification.</dd>
+<dt><code>island.expanded</code></dt><dd>Leading, trailing, center and bottom regions. Set priority (0–100, default 0) or <code>belowIfTooWide</code> for side regions.</dd>
+<dt>Compact and minimal</dt><dd><code>compactLeading</code>, <code>compactTrailing</code>, <code>minimal</code>. Expanded defaults to the Lock Screen tree. Leading and minimal default to its first symbol or a circle.</dd>
+<dt><code>island.margins</code></dt><dd>One inset or four edges per presentation, in top, leading, bottom, trailing order.</dd>
+<dt><code>background</code>, <code>keyline</code>, <code>url</code></dt><dd>Card background, Island outline and tap URL. Accept literals or bindings. Colors accept names, RGB or RGBA hex, or a light/dark hex pair.</dd>
+<dt><code>small</code></dt><dd>Apple Watch and CarPlay. Enable <code>ActivityKitSmallFamily</code> in the extension. Use <code>ifFullscreen</code> for StandBy.</dd>
 </dl>
 
-<h2 id="components">Layout components and their settings</h2>
-<p>Import TSX components from <code>@1eedaegon/rumia/jsx</code>. Use the matching Rust builders in Dioxus. The example below sets alignment and spacing and binds text and progress to live values.</p>
-<!-- example examples/tauri/parcel-card.tsx | const card = | export function startCard -->
+<h2 id="components">Components</h2>
+<p><a href="components/index.html">Browse all 16 nodes, options and examples ↗</a></p>
+
+<h2 id="node-options">Node settings</h2>
 <dl class="setting-list">
-<dt><code>VStack</code>, <code>HStack</code>, <code>ZStack</code></dt><dd>Arrange 1–12 children vertically, horizontally or in layers. Vertical and horizontal stacks take <code>spacing</code> from 0–64. A vertical stack aligns leading, center or trailing. A horizontal stack aligns top, center, bottom or first text baseline. A layered stack accepts center, edge or corner anchors. Android flattens the tree.</dd>
-<dt><code>Spacer</code>, <code>Divider</code></dt><dd>Reserve flexible space with an optional <code>minLength</code> from 0–256, or draw a separator line. These control the layout on iOS.</dd>
-<dt><code>Text</code></dt><dd>Supply literal children (up to 200 characters) or use <code>bind="status"</code> to display a value. On Android the first two visible texts normally become the title and status.</dd>
-<dt><code>SFSymbol</code></dt><dd>Set the SF Symbol <code>name</code>. Choose <code>monochrome</code>, <code>hierarchical</code>, <code>palette</code> or <code>multicolor</code> rendering. Bind a number from 0–1 with <code>variableBind</code> to vary the symbol on iOS.</dd>
-<dt><code>Image</code>, <code>Path</code></dt><dd>Choose an extension <code>asset</code> or a prepared PNG <code>file</code>. Set <code>resizable</code> and <code>contentMode</code> to fit or fill. For a vector on iOS, supply SVG path data in <code>d</code>, a <code>box</code> of width and height, and optionally <code>stroke</code> (0.5–16). Android can use a file image as the large icon.</dd>
-<dt><code>Progress</code>, <code>Gauge</code></dt><dd>Bind a numeric key. Progress displays a fraction from 0–1. Gauge accepts <code>min</code> and <code>max</code> (defaults 0 and 1). Both take <code>kind="linear"</code> or <code>"circular"</code>. Android uses the first shown progress node as its bar. Gauge rendering is iOS-specific.</dd>
-<dt><code>TimerText</code></dt><dd>Bind <code>start</code> and <code>end</code> to Unix timestamps in milliseconds, with end later than start. <code>countsDown</code> defaults to true. Set it to false to count up. Android can show the first visible timer as a chronometer.</dd>
-<dt><code>Button</code>, <code>Toggle</code>, <code>Link</code></dt><dd>Each takes one child as its label. A button reports its <code>actionId</code>. A toggle also binds a boolean and reports the requested state. A link opens a literal or bound <code>url</code>. Buttons and toggles require iOS 17.2+ or a supporting Android notification. Android projects up to three actions.</dd>
-<dt><code>Custom</code></dt><dd>Use <code>name</code> to select a SwiftUI view registered by the iOS host. Optional <code>props</code> pass literals or bound values to the view.</dd>
+<dt>Conditions</dt><dd><code>if</code> or <code>unless</code> tests a value key. False, zero and empty strings are falsey. <code>ifStale</code> and <code>ifFullscreen</code> filter presentation states.</dd>
+<dt>Accessibility and privacy</dt><dd>Set a label, value and hint, or use <code>hidden</code> alone. <code>privacy: "sensitive"</code> requests system redaction.</dd>
+<dt>Transitions</dt><dd>Opacity, slide, move or push from an edge. Use <code>pushTrailing</code> to push from the trailing edge.</dd>
+<dt>Limits</dt><dd>Depth 8. Lock Screen 40 nodes, expanded region 12, compact/minimal 3, small 12. Up to 4 interactive nodes per Lock Screen or expanded region. Layout weight 3584, iOS encoded payload 4096 bytes.</dd>
 </dl>
 
-<h2 id="node-options">Visibility, interaction and accessibility</h2>
+<h2 id="styles">Appearance</h2>
+<!-- tauri -->
+<pre><code>const styles = { eta: { size: 30, weight: 'semibold', monospacedDigit: true } };
+// Use &lt;Text bind="eta" style="eta" /&gt; in the tree.
+const card = layoutActivity({ key: 'parcel:42', layout, styles });</code></pre>
+<!-- /tauri -->
+<!-- dioxus -->
+<pre><code>let styles = [("eta".to_owned(), Style::new().size(30.0)
+    .weight(FontWeight::Semibold).monospaced_digit())].into();
+// Use text(Bound::key("eta")).style("eta") in the tree.
+card.start_with_styles(values! { "eta" =&gt; "14:32" }, styles).await?;</code></pre>
+<!-- /dioxus -->
 <dl class="setting-list">
-<dt><code>if</code>, <code>unless</code></dt><dd>Show a subtree when a bound value is truthy, or when it is falsey. Choose one condition per node. Zero, false and an empty string are falsey. Use <code>bind("key")</code> for fields that take a bindable value.</dd>
-<dt><code>ifStale</code>, <code>ifFullscreen</code></dt><dd>Show a node only for stale or fresh content, or only inside or outside the fullscreen presentation. The conditions combine. Android projects the fresh, non-fullscreen state. Setting a stale deadline requires a native snapshot.</dd>
-<dt><code>accessibility</code>, <code>privacy</code></dt><dd>Supply a label, value and/or hint, each literal or bound. Use <code>hidden: true</code> alone to hide the node from assistive technology. <code>privacy: "sensitive"</code> marks content for system redaction. What appears on the Lock Screen depends on OS behavior.</dd>
-<dt><code>transition</code></dt><dd>Choose how a conditional iOS node appears or disappears. Options are opacity, slide, or a move or push from the top, bottom, leading or trailing edge (for example <code>pushTrailing</code>).</dd>
-<dt>Size limits</dt><dd>A tree can be 8 levels deep. Lock Screen accepts 40 nodes, each expanded region 12, each compact or minimal region 3, and small 12. Lock Screen and each expanded region allow up to four interactive nodes. The layout, style tokens and values share a weight limit of 3584. iOS also checks a 4096-byte encoded payload.</dd>
+<dt>Typography</dt><dd><code>font</code> (largeTitle through caption2) or <code>size</code> (6–96). Set <code>weight</code>, <code>monospacedDigit</code> and <code>design</code> (default, rounded, serif, monospaced) or a bundled <code>fontFamily</code>.</dd>
+<dt>Text</dt><dd><code>lineLimit</code> 1–10, <code>minimumScaleFactor</code> 0.1–1, alignment leading/center/trailing.</dd>
+<dt>Frame and padding</dt><dd><code>padding</code> 0–64, one or four values. Frame width, height and min/max dimensions 0–1024. Maxima also accept <code>"infinity"</code>.</dd>
+<dt>Color and shape</dt><dd><code>color</code>, <code>background</code>, <code>tint</code>, <code>cornerRadius</code> (0–64), <code>opacity</code> (0–1). All five can bind to values, as can size and weight.</dd>
+<dt>Controls</dt><dd><code>buttonStyle</code> accepts automatic, bordered, borderedProminent or plain. <code>contentTransition</code> accepts numericText, numericTextDown, opacity, interpolate or identity.</dd>
 </dl>
 
-<h2 id="styles">Fonts, padding, frames and colors</h2>
-<p>In Tauri, supply <code>styles</code> to <code>layoutActivity({ key, layout, styles })</code>. In Dioxus, pass a map of <code>Style</code> values to <code>card.start_with_styles(values, styles)</code>. A node’s <code>style</code> names one token. Set the styles when the generation starts and update the bound values as the activity changes. Android draws its system notification. <a href="layouts.html">Styled courier example</a></p>
+<h2 id="native-options">Native requests</h2>
+<!-- tauri -->
+<p>The JavaScript session exposes <code>start</code>, <code>update</code> and <code>end</code>. It uses notification fallback and immediate dismissal. Scheduling, alerts and push channels require a native request.</p>
+<!-- /tauri -->
+<!-- dioxus -->
+<p>Get the native connection with <code>use_live_activity()?</code>. Import request types from <code>rumia::liveactivity</code>.</p>
 <dl class="setting-list">
-<dt>Font and weight</dt><dd>Choose a semantic <code>font</code> (large title, title, title2, title3, headline, subheadline, body, callout, footnote, caption or caption2), or a point <code>size</code> from 6–96. <code>weight</code> spans ultraLight through black. Use <code>monospacedDigit</code> for a steady timer or counter.</dd>
-<dt>Typeface and wrapping</dt><dd>Choose <code>design</code> (default, rounded, serif or monospaced) or a bundled <code>fontFamily</code>. Set <code>lineLimit</code> from 1–10, <code>minimumScaleFactor</code> from 0.1–1 and text <code>alignment</code> to leading, center or trailing.</dd>
-<dt>Insets and frame</dt><dd><code>padding</code> accepts 0–64 on all sides or four values in top, leading, bottom, trailing order. <code>frame</code> accepts width, height, minWidth, minHeight, maxWidth, maxHeight and alignment. Dimensions range from 0–1024. Both maxima also accept <code>"infinity"</code>.</dd>
-<dt>Color and shape</dt><dd><code>color</code> sets the foreground, <code>background</code> fills the node and <code>tint</code> colors controls. Set <code>cornerRadius</code> from 0–64 and <code>opacity</code> from 0–1. These five fields, plus size and weight, can read a bound value on each update.</dd>
-<dt>Controls and changing text</dt><dd><code>buttonStyle</code> accepts automatic, bordered, borderedProminent or plain. <code>contentTransition</code> accepts numericText, numericTextDown, opacity, interpolate or identity. For example, numericText rolls changing digits upward.</dd>
+<dt>Start</dt><dd>Progress or timer template, notification/none fallback, scheduled start and alert, transient iOS activity, push token or broadcast channel.</dd>
+<dt>Update and end</dt><dd>Set <code>stale_at</code>, timestamp, relevance or alert (title, body, sound). Dismiss immediately, at a deadline or with system defaults. A layout end can include a final snapshot.</dd>
+<dt>Inspect</dt><dd><code>capabilities()</code>, <code>permissions()</code>, <code>request_permissions()</code>, <code>list()</code>, <code>list_layout()</code>, <code>open_promotion_settings()</code>.</dd>
+<dt>Events</dt><dd>Read <code>push_tokens()</code>. Attach an event sink for token rotation and actions. Use <code>sync_events()</code> for queued Android actions.</dd>
+<dt>Images</dt><dd><code>write_image(name, png)</code>. Up to 1 MiB and 1224 × 480 px. Configure shared storage on iOS.</dd>
 </dl>
+<!-- /dioxus -->
 
-<p>For example, this native <code>start_layout</code> request makes the status text semibold, pads it by 12 points and scales it down to 75% when it needs more room. The style dictionary sits beside the layout. Subsequent updates replace the value of <code>status</code>.</p>
-<pre><code class="language-json">{
-  "activityKey": "parcel:42",
-  "schemaVersion": 2,
-  "fallback": "notification",
-  "layout": { "lockScreen": { "type": "text", "bind": "status", "style": "headline" } },
-  "styles": {
-    "headline": { "weight": "semibold", "padding": 12, "lineLimit": 1, "minimumScaleFactor": 0.75 }
-  },
-  "snapshot": { "revision": 0, "values": { "status": "On the way" } }
-}</code></pre>
-
-<h2 id="native-options">Native requests, events and scheduling</h2>
-<p>These controls are available to a Dioxus app through <code>use_live_activity()?</code> and the request types in <code>rumia::liveactivity</code>. The Tauri JavaScript session exposes <code>start</code>, <code>update</code> and <code>end</code>. Its constructor accepts <code>{ key, title }</code> or <code>{ key, layout, styles? }</code>.</p>
+<h2 id="android-content">Android notifications</h2>
+<!-- tauri -->
+<p>Use text for title and status, progress for the bar and a timer for the chronometer. Android projects up to three actions. The session uses system notification styling.</p>
+<!-- /tauri -->
+<!-- dioxus -->
+<p>Set <code>LayoutSnapshot.android</code> to override the projected card.</p>
 <dl class="setting-list">
-<dt>Templates and fallback</dt><dd>Use a native progress or timer template. A timer takes start and end times in epoch milliseconds. Set fallback to <code>notification</code> to permit an ordinary notification or <code>none</code> to require native presentation. Rumia’s session handles choose notification fallback.</dd>
-<dt>Snapshot freshness</dt><dd>Set <code>stale_at</code> to a deadline. On a layout snapshot, <code>timestamp</code> records when content was produced and <code>relevance</code> prioritizes activities competing for the iPhone’s Island. A native caller supplies a higher revision with new content.</dd>
-<dt>Start later or briefly</dt><dd><code>scheduled</code> takes a start time and alert. A pending activity can be ended before that time. On supporting iPhones, <code>ios.transient</code> requests a short-lived activity that ends when the person locks or leaves the app.</dd>
-<dt>Alerts and dismissal</dt><dd>Provide an update <code>alert</code> with title, body and optional sound. End with immediate dismissal, the system default, or a deadline. A layout end can include a final snapshot. Android delayed removal depends on device capability.</dd>
-<dt>Push and actions</dt><dd>Request an iOS activity push token or a broadcast channel at start. Read <code>push_tokens()</code> and receive token changes or interaction events through a configured event sink. On Android, call <code>sync_events()</code> to deliver queued actions. The host handles taps and applies any toggle update.</dd>
-<dt>Permissions and inspection</dt><dd><code>capabilities()</code>, <code>permissions()</code> and <code>request_permissions()</code> expose runtime support and authorization. Use <code>list()</code> for templates and <code>list_layout()</code> for custom cards. Read the returned record for Android promotion state or omitted features. <code>open_promotion_settings()</code> opens Android settings where supported.</dd>
-<dt>Image storage</dt><dd><code>write_image(name, png)</code> prepares a file image for a layout. PNG limits are 1 MiB, 1224 pixels wide and 480 high. On iOS, configure shared storage so the extension can read the file.</dd>
+<dt>Presentation</dt><dd>Title, status and standard, bigText, progress, timer or metric style. Metrics accept integer, decimal, text, stopwatch or countdown values.</dd>
+<dt>Progress</dt><dd>Set indeterminate mode, segments, points, colors, <code>styledByProgress</code> and start/end/tracker icons.</dd>
+<dt>Details</dt><dd><code>shortCriticalText</code> (7 characters), small/large icons, accent color, subtext, chronometer, tap URL, alert and public Lock Screen version. Now Bar accepts primary and secondary text.</dd>
+<dt>Actions and delivery</dt><dd>Up to three actions with ID, title, optional icon, authentication and URL or host target. Choose visibility, tagged or foreground-service placement, Wear delivery, local-only or watch mirroring.</dd>
 </dl>
+<!-- /dioxus -->
 
-<h2 id="android-content">Android notification presentation</h2>
-<p>Rumia’s layout handles project the Lock Screen tree onto an ongoing notification. For explicit Android content in Dioxus, supply <code>LayoutSnapshot.android</code>. The field names below use the serialized spelling. Check the device’s reported presentation capabilities before choosing a style.</p>
-<dl class="setting-list">
-<dt>Content and style</dt><dd>Set <code>title</code>, <code>status</code> and <code>presentation.style</code>. Choose standard, bigText (text and optional summary), progress, timer (interval and direction) or metric. A metric can show an integer, decimal, text, stopwatch or countdown, with a label and optional semantic emphasis.</dd>
-<dt>Segmented progress</dt><dd>Set progress, indeterminate mode, segments, points and <code>styledByProgress</code>. Segments have lengths and points have positions. Assign IDs, colors or semantic styles and choose start, end and tracker icons.</dd>
-<dt>Notification details</dt><dd>Set <code>shortCriticalText</code> for the status chip (up to 7 characters), <code>smallIcon</code>, <code>largeIcon</code>, <code>accentColor</code>, <code>subText</code>, <code>chronometer</code>, <code>openUrl</code>, <code>alert</code> and lock-screen <code>publicVersion</code>. Samsung Now Bar can take primary and secondary text on eligible devices.</dd>
-<dt>Actions</dt><dd>Configure up to three with an ID, title and optional icon. An action can require authentication, open a URL or target an app service, foreground service or broadcast receiver. Start-time <code>targets</code> can map layout action IDs to host components.</dd>
-<dt>Placement and wearables</dt><dd>At start, set visibility to public, private or secret. Choose tagged or foreground-service placement. <code>wearOngoingActivity</code>, <code>localOnly</code> and <code>watchMirror</code> select wearable delivery where supported. Local-only and watch mirroring are mutually exclusive.</dd>
-</dl>
-
-<h2 id="setup">Host setup, permissions and testing</h2>
-<dl class="setting-list">
-<dt>Tauri host</dt><dd><code>npx rumia setup</code> configures the generated mobile project. Use <code>--dry-run</code> to preview or <code>--help</code> for usage. Register the reported adapter on the Tauri builder. In <code>tauri.conf.json</code>, the <code>plugins.live-activity</code> object accepts three settings. <code>receipts</code> selects <code>full</code> snapshots (default) or <code>redacted</code> digests. <code>pushToStart</code> enables iOS token observation and <code>android.samsungNowBar</code> opts in to eligible Samsung rendering. Both flags default to false.</dd>
-<dt>Dioxus host</dt><dd><code>provide_rumia()</code> supplies the platform connection once per app root. <code>provide_live_activity(factory)</code> lets the app select a backend or attach an event sink. Use a memory backend for lifecycle tests. Descendants receive the provider’s original initialization error.</dd>
-<dt>OS requirements</dt><dd>iOS needs <code>NSSupportsLiveActivities</code> and an embedded WidgetKit extension. The native minimum is iOS 16.1. The Dioxus example targets 16.2. Android supports ongoing notifications from API 26, requests notification permission on API 33+, and may promote notifications on API 36+ depending on device and user settings.</dd>
-</dl>
-<p>For example, merge this object into <code>src-tauri/tauri.conf.json</code> to store snapshot digests, observe push-to-start tokens on iOS 17.2+ and supply Now Bar text on eligible Samsung devices running Android 17+. Samsung controls which apps appear in the Now Bar.</p>
-<pre><code class="language-json">{
-  "plugins": {
-    "live-activity": {
-      "receipts": "redacted",
-      "pushToStart": true,
-      "android": { "samsungNowBar": true }
-    }
-  }
-}</code></pre>
-<p><a href="layouts.html">Runnable layout examples</a> · <a href="installation.html">Install Rumia</a> · <a href="ios.html">iOS setup</a> · <a href="android.html">Android setup</a> · <a href="api.html">Session API</a></p>
+<h2 id="setup">Host setup</h2>
+<!-- tauri -->
+<p>Set <code>plugins.live-activity</code> in <code>tauri.conf.json</code>. Receipts default to <code>full</code>. Both flags default to false.</p>
+<pre><code>{ "receipts": "redacted", "pushToStart": true, "android": { "samsungNowBar": true } }</code></pre>
+<p><code>--dry-run</code> previews host changes. Repeat <code>--asset</code> to <a href="layouts.html#route-map">bundle SVGs</a>.</p>
+<!-- /tauri -->
+<!-- dioxus -->
+<p>Mount <code>provide_rumia()</code> once at the root. Use <code>provide_live_activity(factory)</code> for a memory backend or event sink.</p>
+<!-- /dioxus -->
+<p><a href="ios.html">iOS setup</a> · <a href="android.html">Android setup</a></p>

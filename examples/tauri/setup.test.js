@@ -16,7 +16,13 @@ test('Rumia previews host installation in a fresh Tauri project without writing 
   const manifest = '[package]\nname="rumia-test-host"\nversion="0.1.0"\nedition="2024"\n';
   writeFileSync(join(host, 'Cargo.toml'), manifest);
   const cli = fileURLToPath(new URL('node_modules/@1eedaegon/rumia/bindings/tauri/cli.js', import.meta.url));
-  const run = spawnSync(process.execPath, [cli, 'setup', '--dry-run'], { cwd: root, encoding: 'utf8' });
+  const assetArgs = ['RouteTransit', 'RouteHandoff'].flatMap(name => [
+    '--asset', fileURLToPath(new URL(`../mobile/ios/Courier.xcassets/${name}.imageset/${name}.svg`, import.meta.url)),
+  ]);
+  const invalid = spawnSync(process.execPath, [cli, 'setup', '--dry-run', '--asset', 'missing.svg'], { cwd: root, encoding: 'utf8' });
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /missing.svg/);
+  const run = spawnSync(process.execPath, [cli, 'setup', '--dry-run', ...assetArgs], { cwd: root, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /would add/i);
   assert.equal(readFileSync(join(host, 'Cargo.toml'), 'utf8'), manifest);

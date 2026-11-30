@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" data-framework="{framework}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · Rumia documentation</title><link rel="stylesheet" href="../intro.css">
+<title>{title} · {framework_name} · Rumia documentation</title><link rel="stylesheet" href="{root}/intro.css">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><nav class="frame" aria-label="Main navigation">
-<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>rumia</a>
-<a href="features.html"{features_current}>Features</a><a href="introduction.html">Docs</a><a href="https://github.com/1eedaegon/rumia">GitHub ↗</a>
+<a class="brand" href="{root}/index.html"><span class="brand-mark" aria-hidden="true"></span>rumia</a>
+<div class="framework-switch" role="group" aria-label="Framework">{switch}</div>
+{header}<a class="doc-source" href="https://github.com/1eedaegon/rumia">GitHub ↗</a>
 </nav></header>
 <main class="doc-frame frame" id="main">
 <a class="contents-jump" href="#contents">Documentation menu ↓</a>

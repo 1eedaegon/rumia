@@ -1,14 +1,21 @@
-<p class="deck">Install Rumia in the mobile app that owns the activity. The JavaScript package and Rust crate are available from this Git repository.</p>
-<h2 id="tauri">Tauri 2</h2>
-<p>From an existing Tauri app, install the Rumia client. Use Node 22.12 or later and Rust 1.90 or later for the native adapter.</p>
+<!-- tauri -->
+<h2 id="tauri">Install the client</h2>
 <pre><code>npm install github:1eedaegon/rumia</code></pre>
-<p>Generate the target project once with <code>npx tauri ios init</code> or <code>npx tauri android init</code>. Run Rumia’s setup command from the app root. It adds the matching native adapter to the host Cargo manifest and configures the generated project.</p>
+<h2>Configure the host</h2>
+<p>From the app root, generate your target with <code>npx tauri ios init</code> or <code>npx tauri android init</code>. Run this from the same directory.</p>
 <pre><code>npx rumia setup</code></pre>
-<p>In <code>src-tauri/src/lib.rs</code>, register the native adapter on the existing builder before <code>.run(…)</code>.</p>
+<p>Register the adapter on the builder in <code>src-tauri/src/lib.rs</code>, before <code>.run(…)</code>.</p>
 <pre><code>.plugin(tauri_plugin_live_activity::init())</code></pre>
-<p>Re-run setup after regenerating the native project. Your frontend imports from <code>@1eedaegon/rumia</code>. <a href="tauri.html">Open the Tauri guide →</a></p>
-<h2 id="dioxus">Dioxus 0.7</h2>
-<p>In your Dioxus mobile app, add Rumia to Cargo. The runnable example uses Rust 1.96 and Dioxus CLI 0.7.10.</p>
+<!-- /tauri -->
+<!-- dioxus -->
+<h2 id="dioxus">Add the crate</h2>
 <pre><code>cargo add --git https://github.com/1eedaegon/rumia rumia</code></pre>
-<p>Complete the <a href="ios.html">iOS widget extension</a> or <a href="android.html">Android notification setup</a> for the host app. Mount Rumia in the app root, then use its hooks in descendant components.</p>
+<h2>Mount the provider</h2>
 <!-- example examples/mobile/src/main.rs | fn app() | #[derive -->
+<p>Configure the <a href="ios.html">iOS widget extension</a> or <a href="android.html">Android notification host</a> before running the app.</p>
+<!-- /dioxus -->
+<!-- tauri -->
+<script>
+if (location.hash === '#dioxus') location.replace('dioxus/installation.html#dioxus');
+</script>
+<!-- /tauri -->

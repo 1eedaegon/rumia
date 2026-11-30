@@ -1,12 +1,19 @@
-<p class="deck">Rumia displays an ongoing notification from Android 8 (API 26). Android 16 (API 36) can promote eligible notifications to Live Updates, subject to device capabilities and user settings.</p>
+<p class="deck">Display an ongoing notification. Eligible devices can promote it to a Live Update.</p>
+<!-- tauri -->
+<h2>Configure and run</h2>
+<pre><code>npx tauri android init
+npx rumia setup
+npx tauri android dev</code></pre>
+<p><a href="installation.html">Register the adapter</a> before running the app. Handle a rejected start if notification permission is denied.</p>
+<!-- /tauri -->
+<!-- dioxus -->
 <h2>Configure the host</h2>
-<p>Tauri apps generate the Android project and follow <a href="installation.html#tauri">Rumia setup</a>. A Rumia start requests notification access from the foreground app. Surface the error if access is denied.</p>
-<p>For Dioxus, package the renderer AAR with the <a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/android.rs">Manganis FFI declaration</a> and Android-only <a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/Cargo.toml">Cargo dependency</a>, declare notification permission and request it on Android 13+. The provider obtains the host Activity’s private files directory. The example includes the <a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/Dioxus.toml">manifest configuration</a>, <a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/android/MainActivity.kt">permission handler</a> and a checksum-verified AAR fetch in its build script.</p>
-<h2>Run the Dioxus example</h2>
-<p>Use Rust 1.96, Dioxus CLI 0.7.10, a current JDK and the Android SDK with API 36 and NDK tooling. Start an English-language x86_64 emulator, then run from the repository root. Replace the serial if your device differs.</p>
+<p>Package the renderer AAR using <a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/android.rs">Manganis FFI</a>. Declare and request notification permission. <a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/android/MainActivity.kt">Permission handler ↗</a></p>
+<h2>Run the example</h2>
+<p>From the repository root with an x86_64 emulator running:</p>
 <pre><code>rustup target add x86_64-linux-android
 examples/mobile/android/build.sh x86_64-linux-android
 apk_root=examples/mobile/target/dx/x86_64-linux-android/debug/android
-adb -s emulator-5554 install -r "$apk_root/app/app/build/outputs/apk/debug/app-debug.apk"
+adb install -r "$apk_root/app/app/build/outputs/apk/debug/app-debug.apk"
 ANDROID_SERIAL=emulator-5554 python3 tests/android_delivery.py</code></pre>
-<p>The build uses Kotlin 2.2.10 and the liveupdate 0.12.2 AAR. The device test drives the app and checks notification posting and dismissal.</p>
+<!-- /dioxus -->

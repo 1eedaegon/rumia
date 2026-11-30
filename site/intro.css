@@ -204,3 +204,13 @@ figure img { display: block; width: min(100%,395px); height: auto; border-radius
  .setting-list dt { padding: 10px 0 3px }
  .doc-frame .setting-list dd { border: 0; padding: 0 0 10px }
 }
+
+.framework-switch { display: inline-flex; padding: 3px; border: 1px solid var(--rule); border-radius: 6px; gap: 2px }
+.framework-switch a { min-height: 32px; padding: 3px 12px; font: .78rem/1.2 var(--mono); border-radius: 3px }
+.mast .framework-switch a[aria-current] { background: var(--ink); color: var(--paper); text-decoration: none }
+.framework-switch a:focus-visible { outline-offset: 1px }
+@media (max-width: 600px) {
+  [data-framework] .mast nav { padding-block: 6px }
+  [data-framework] .doc-source { display: none }
+  .framework-switch a { padding-inline: 9px }
+}

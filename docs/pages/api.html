@@ -1,12 +1,19 @@
-<p class="deck">Use one handle per tracked task. A handle owns the active generation and revision. Its clones in Dioxus operate on the same activity.</p>
-<h2>Constructors</h2>
-<dl><dt><code>provide_rumia()</code></dt><dd>Mounts the native connection in a Dioxus root. Use <code>provide_live_activity(factory)</code> for a custom backend in tests.</dd>
-<dt><code>progressActivity({ key, title })</code> · <code>use_progress_activity(key, title)</code></dt><dd>Create a Tauri or Dioxus progress handle. Keys identify the work. Titles are fixed for the lifetime of the handle.</dd>
-<dt><code>layoutActivity({ key, layout })</code> · <code>use_layout_activity(key, make_layout)</code></dt><dd>Create a Tauri or Dioxus layout handle. The Dioxus initializer builds the native tree once at mount. For native typography and spacing, pass a <code>styles</code> map alongside <code>layout</code> in Tauri, or call <code>start_with_styles(values, styles)</code> in Dioxus.</dd></dl>
+<h2>Handles</h2>
+<!-- tauri -->
+<pre><code>progressActivity({ key, title })
+layoutActivity({ key, layout, styles })</code></pre>
+<p><code>styles</code> is optional. Keep the handle across renders.</p>
+<!-- /tauri -->
+<!-- dioxus -->
+<pre><code>use_progress_activity(key, title)?
+use_layout_activity(key, make_layout)?</code></pre>
+<p>Mount <code>provide_rumia()</code> at the root. Handle clones share the active session. Use <code>start_with_styles(values, styles)</code> for named styles.</p>
+<!-- /dioxus -->
 <h2>Lifecycle</h2>
-<dl><dt><code>start(status, progress)</code></dt><dd>Start a progress activity with a short status and a fraction from 0 to 1. A layout handle instead takes a complete map of bound values.</dd>
-<dt><code>update(status, progress)</code></dt><dd>Update the active generation. For a layout, pass every bound value. Rumia advances the revision after the native operation succeeds.</dd>
-<dt><code>end()</code></dt><dd>Request immediate dismissal and release the active generation. End explicitly when the work finishes.</dd></dl>
-<h2>Errors and ownership</h2>
-<p>All three operations are asynchronous. On success they return the native record, including its ID and accepted snapshot. Tauri rejects the promise on failure. Dioxus returns <code>rumia::Result</code>. An update or end before start, or a second start on an active handle, fails. An unsuccessful update keeps the previous revision available for a retry.</p>
-<p>Keep the handle alive for the whole task. Dropping a component or reloading a webview can lose its local handle while the OS continues displaying the activity. Desktop environments can exercise the flow with a test backend.</p>
+<dl><dt><code>start</code></dt><dd>Open a session. Pass status and progress (0–1) or a map of layout values.</dd>
+<dt><code>update</code></dt><dd>Send a new status and progress, or every original layout key with the same type. A successful update advances the revision.</dd>
+<dt><code>end</code></dt><dd>Dismiss the activity. The handle can start another session.</dd></dl>
+<h2>Errors</h2>
+<p>Start before updating or ending. End before starting again. A failed update can be retried.</p>
+<!-- tauri --><p>Await the promise for the native record. Catch rejections in the event handler.</p><!-- /tauri -->
+<!-- dioxus --><p>Await the <code>rumia::Result</code> for the native record. Propagate or handle the error.</p><!-- /dioxus -->
