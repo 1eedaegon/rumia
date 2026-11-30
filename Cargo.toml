@@ -1,0 +1,15 @@
+[package]
+name = "rumia"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Dioxus integration for native mobile Live Activities"
+repository = "https://github.com/1eedaegon/rumia"
+
+[dependencies]
+dioxus-core = "0.7"
+liveactivity = "0.16.3"
+
+[dev-dependencies]
+dioxus = { version = "0.7", default-features = false, features = ["minimal"] }
+liveactivity = { version = "0.16.3", features = ["testkit"] }

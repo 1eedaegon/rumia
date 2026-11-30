@@ -1,0 +1,12 @@
+{
+  "name": "rumia-tauri-delivery",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.12.4",
+    "tauri-plugin-live-activity": "0.16.1"
+  }
+}

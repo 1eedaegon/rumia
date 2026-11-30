@@ -1,0 +1,8 @@
+target/
+.DS_Store
+.swiftpm/
+.build/
+/examples/mobile/android/*.aar
+node_modules/
+/tests/ios/*.xcodeproj/
+/tests/ios/Host/Info.plist
