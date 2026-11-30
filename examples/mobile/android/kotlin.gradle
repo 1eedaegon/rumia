@@ -1,0 +1,11 @@
+// Dioxus CLI 0.7.10 generates a 2.0.x compiler. The AAR uses Kotlin 2.2 metadata.
+gradle.beforeProject { project ->
+    project.buildscript.configurations.configureEach {
+        resolutionStrategy.eachDependency { dependency ->
+            if (dependency.requested.group == 'org.jetbrains.kotlin' &&
+                dependency.requested.name == 'kotlin-gradle-plugin') {
+                dependency.useVersion('2.2.10')
+            }
+        }
+    }
+}

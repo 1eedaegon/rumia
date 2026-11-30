@@ -1,0 +1,25 @@
+name: DeliveryWidget
+packages:
+  ActivityKit:
+    path: ActivityKit
+targets:
+  DeliveryWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources: [Widget.swift]
+    dependencies:
+      - package: ActivityKit
+        product: ActivityKitWidget
+    info:
+      path: WidgetInfo.plist
+      properties:
+        CFBundleVersion: "1"
+        CFBundleShortVersionString: "0.1.0"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        ActivityKitLayout: 2
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: dev.rumia.delivery.widget
+      SWIFT_VERSION: "5.0"
+      APPLICATION_EXTENSION_API_ONLY: YES

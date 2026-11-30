@@ -6,3 +6,4 @@ target/
 node_modules/
 /tests/ios/*.xcodeproj/
 /tests/ios/Host/Info.plist
+__pycache__/
