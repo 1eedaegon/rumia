@@ -11,12 +11,15 @@ SITE = Path(__file__).resolve().parents[1] / "site"
 class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
+        self.preview_states = {}
         self.links = []
         self.ids = set()
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "input" and attrs.get("name") == "parcel-stage":
+            self.preview_states[attrs["value"]] = "checked" in attrs
         if "id" in attrs:
             self.ids.add(attrs["id"])
         for key in ("href", "src"):
@@ -27,6 +30,10 @@ class Page(HTMLParser):
 
 
 class PagesTest(unittest.TestCase):
+    def test_preview_has_the_three_parcel_lifecycle_states(self):
+        page = Page(SITE / "index.html")
+        self.assertEqual(page.preview_states, {"start": True, "update": False, "end": False})
+
     def test_navigation_under_the_repository_base_path(self):
         home = SITE / "index.html"
         page = Page(home)

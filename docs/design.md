@@ -2,7 +2,7 @@
 
 ## Product scope
 
-An app author can keep one delivery visible while the app moves between screens. Both examples send the same activity key, progress values, revisions and dismissal policy. The native system controls the surface and the lifetime. The Rumia documentation uses the published Tauri demo to illustrate those surfaces.
+An app author can keep one delivery visible while the app moves between screens. Both examples send the same activity key, progress values, revisions and dismissal policy. The native system controls the surface and the lifetime. The documentation previews Rumia’s parcel example in the browser. Its three controls show the starting progress, the delivered update and immediate dismissal.
 
 ## Architecture
 

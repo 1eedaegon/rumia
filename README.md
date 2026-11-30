@@ -8,7 +8,7 @@ Native progress, timers and status updates for Tauri 2 and Dioxus 0.7 apps. Rumi
 
 | Framework | Install | First example |
 | --- | --- | --- |
-| Tauri 2 | The published Rust and npm packages named `tauri-plugin-live-activity` | [Delivery commands](examples/tauri/delivery.js) and the [full mobile demo](https://github.com/1eedaegon/tauri-plugin-live-activity/tree/v0.16.1/examples/demo) |
+| Tauri 2 | The published Rust and npm packages named `tauri-plugin-live-activity` | [Delivery commands](examples/tauri/delivery.js) |
 | Dioxus 0.7 | `cargo add --git https://github.com/1eedaegon/rumia rumia` | [Mobile delivery app](examples/mobile) |
 
 ### Tauri
@@ -38,10 +38,10 @@ The provider accepts the engine’s own builder, including custom event sinks an
 | iPhone simulator | iPhone 16, iOS 18.0, Xcode 26.3. The installed Dioxus app included its WidgetKit extension. XCTest passed start, update and end |
 | Android emulator | API 36, x86_64. The Dioxus UI test accepted the notification permission dialog and drove start, update and end. The device test found the posted notification and checked its removal |
 | Native examples | See the [mobile build and test instructions](examples/mobile) for the platforms exercised |
-| Pages | Local assets, section links and screenshot descriptions. CI deploys after the checks pass on main |
+| Pages | Local assets, section links and delivery preview states. CI deploys after the checks pass on main |
 
 The default engine supports iPhone from iOS 16.1 and Android from API 26. The Dioxus iOS example targets 16.2. Dynamic Island requires compatible hardware. Android promotion requires API 36+, a supporting device and user settings. Desktop applications can query capabilities or use the in-memory backend in tests. See the [engine contract](https://github.com/1eedaegon/liveactivity-rs/blob/v0.16.3/docs/contract.md) for limits and platform-specific behavior.
 
 ## License
 
-MIT OR Apache-2.0. The two screenshots on the documentation site come from the [Tauri plugin demo](https://github.com/1eedaegon/tauri-plugin-live-activity/tree/v0.16.1/docs/images).
+MIT OR Apache-2.0.

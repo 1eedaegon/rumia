@@ -15,7 +15,25 @@
 <div class="intro"><h1>Live Activities<br>for Rust apps<span>.</span></h1>
 <p>Bring a delivery, timer, or score to the Lock Screen. Drive its lifecycle from Tauri or Dioxus with the same Rust engine.</p>
 <div class="links"><a class="primary" href="#tauri">Tauri quickstart ↓</a><a class="secondary" href="#dioxus">Dioxus quickstart ↓</a></div></div>
-<div class="stage" aria-label="Tauri demo screenshots"><figure><figcaption>iOS / Dynamic Island</figcaption><img src="assets/island.png" alt="Mochi’s delivery card in the expanded Dynamic Island" width="1194" height="393"></figure><figure><figcaption>Android / Ongoing notification</figcaption><img src="assets/android.png" alt="Mochi’s ongoing Android notification with progress and an action" width="1040" height="559"></figure></div>
+<fieldset class="preview">
+  <legend class="sr-only">Delivery lifecycle preview</legend>
+  <div class="preview-title"><span>Activity preview</span><code>rumia:parcel</code></div>
+  <input class="sr-only" id="parcel-start" name="parcel-stage" type="radio" value="start" checked>
+  <input class="sr-only" id="parcel-update" name="parcel-stage" type="radio" value="update">
+  <input class="sr-only" id="parcel-end" name="parcel-stage" type="radio" value="end">
+  <div class="print" aria-hidden="true">
+    <div class="parcel"><i class="lid"></i><i class="front"></i><i class="side"></i><i class="tape"></i><i class="barcode"></i></div>
+  </div>
+  <div class="readout">
+    <p class="at-start"><strong>On the way</strong><span>20%</span></p>
+    <p class="at-update"><strong>Delivered</strong><span>100%</span></p>
+    <p class="at-end"><strong>Activity ended</strong><span>Dismissed</span></p>
+    <div class="meter" aria-hidden="true"></div>
+  </div>
+  <div class="switches">
+    <label for="parcel-start">Start</label><label for="parcel-update">Update</label><label for="parcel-end">End</label>
+  </div>
+</fieldset>
 </section>
 <section class="chapter" id="tauri"><div><p class="kicker">Quickstart / Tauri 2</p><h2>Use the plugin.</h2></div>
 <div><p>In an existing Tauri mobile app, initialize the target platform first. Run setup from the app root to register permissions and add the native extension.</p><pre><code>cargo add tauri-plugin-live-activity@0.16.1 --manifest-path src-tauri/Cargo.toml
@@ -25,7 +43,7 @@ npx tauri-plugin-live-activity setup</code></pre>
 <pre><code>const { id } = await startDelivery()
 await markDelivered(id)
 await endDelivery(id)</code></pre>
-<a href="https://github.com/1eedaegon/rumia/blob/main/examples/tauri/delivery.js">Open the delivery example ↗</a> · <a href="https://github.com/1eedaegon/tauri-plugin-live-activity/tree/v0.16.1/examples/demo">Run the full Mochi demo ↗</a></div></section>
+<a href="https://github.com/1eedaegon/rumia/blob/main/examples/tauri/delivery.js">Open the delivery example ↗</a></div></section>
 <section class="chapter" id="dioxus"><div><p class="kicker">Quickstart / Dioxus 0.7</p><h2>Share one connection.</h2></div>
 <div><p>Mount the provider in the root component. Child components can then start, update, and end activities using the engine’s typed requests. An activity can keep running when the view that started it closes.</p>
 <pre><code>cargo add --git https://github.com/1eedaegon/rumia rumia</code></pre>
