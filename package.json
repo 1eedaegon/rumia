@@ -1,0 +1,19 @@
+{
+  "name": "@1eedaegon/rumia",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Rumia Live Activities for Tauri mobile apps",
+  "license": "MIT OR Apache-2.0",
+  "repository": "github:1eedaegon/rumia",
+  "files": ["bindings/tauri", "LICENSE-MIT", "LICENSE-APACHE"],
+  "exports": {
+    ".": { "types": "./bindings/tauri/index.d.ts", "import": "./bindings/tauri/index.js" },
+    "./jsx": { "types": "./bindings/tauri/jsx.d.ts", "import": "./bindings/tauri/jsx.js" },
+    "./jsx/jsx-runtime": { "types": "./bindings/tauri/jsx-runtime.d.ts", "import": "./bindings/tauri/jsx-runtime.js" },
+    "./jsx/jsx-dev-runtime": { "types": "./bindings/tauri/jsx-dev-runtime.d.ts", "import": "./bindings/tauri/jsx-dev-runtime.js" }
+  },
+  "bin": { "rumia": "./bindings/tauri/cli.js" },
+  "dependencies": { "tauri-plugin-live-activity": "0.16.1" },
+  "peerDependencies": { "@tauri-apps/api": "^2.12.4" },
+  "engines": { "node": ">=22.12.0" }
+}

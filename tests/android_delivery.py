@@ -17,7 +17,13 @@ def adb(*args):
 def find_label(label, timeout=60):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        output = adb("shell", "uiautomator", "dump", "/data/local/tmp/rumia-ui.xml")
+        try:
+            output = adb("shell", "uiautomator", "dump", "/data/local/tmp/rumia-ui.xml")
+        except subprocess.CalledProcessError as error:
+            if error.returncode != 137:
+                raise
+            time.sleep(0.5)
+            continue
         if "dumped to" not in output:
             time.sleep(0.5)
             continue
@@ -42,6 +48,12 @@ def main():
         grants = adb("shell", "dumpsys", "package", PACKAGE)
         if "android.permission.POST_NOTIFICATIONS: granted=true" not in grants:
             tap("Allow")
+    run_delivery()
+    tap("Use custom layout")
+    run_delivery()
+
+
+def run_delivery():
     tap("Start delivery")
     find_label("Mark delivered")
     assert PACKAGE in adb("shell", "cmd", "notification", "list")

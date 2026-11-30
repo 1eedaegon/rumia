@@ -11,26 +11,24 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><nav class="frame" aria-label="Main navigation">
   <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"></span>rumia</a>
-  <a href="#preview">Output</a><a href="#tauri">Guides</a><a href="#contribute" class="nav-contribute">Contribute</a>
+  <a href="docs/introduction.html">Docs</a><a href="#preview">Example</a><a href="#contribute" class="nav-contribute">Contribute</a>
   <a class="source" href="https://github.com/1eedaegon/rumia">GitHub ↗</a>
 </nav></header>
 <main id="main" class="frame">
 <section class="hero">
   <div class="intro">
-    <p class="eyebrow"><span class="cursor" aria-hidden="true"></span> Rumia / Rust mobile SDK</p>
-    <h1>Live Activities<br><span>in Rust.</span></h1>
-    <p class="lede">Send a delivery update from your app to the iPhone Lock Screen or Android notification shade. Use JavaScript in Tauri or Rust in Dioxus.</p>
-    <div class="links"><a class="cta" href="#tauri">Tauri quickstart <span aria-hidden="true">↗</span></a><a class="cta alt" href="#dioxus">Dioxus quickstart <span aria-hidden="true">↗</span></a>
-</div>
-    <p class="install-line"><span>Tauri / npm</span><code>npm install tauri-plugin-live-activity@0.16.1</code>
-</p>
+    <p class="eyebrow"><span class="cursor" aria-hidden="true"></span> Mobile Live Activities</p>
+    <h1>Rumia<span>.</span></h1>
+    <p class="lede">Bring your app’s progress to the Lock Screen. Write the activity in Rust with Dioxus or JavaScript with Tauri, then update it as the work happens.</p>
+    <div class="links"><a class="cta" href="docs/installation.html">Get started</a><a class="cta alt" href="docs/introduction.html">Read the docs ↗</a></div>
+    <p class="install-line"><span>Delivery · JavaScript</span><code>await parcel.start("On the way", 0.2)</code></p>
   </div>
   <div class="field"><img data-testid="signal-art" src="assets/signal.png" width="520" height="440" alt="A three-lobed ribbon rendered in black and white dither" fetchpriority="high">
 </div>
 </section>
 <div class="platforms">
-  <a href="#preview"><span>iOS</span> Live Activities <b aria-hidden="true">↘</b></a>
-  <a href="#preview"><span>Android</span> Live Updates <b aria-hidden="true">↘</b></a>
+  <a href="docs/ios.html"><span>iOS</span> Live Activities <b aria-hidden="true">↘</b></a>
+  <a href="docs/android.html"><span>Android</span> Live Updates <b aria-hidden="true">↘</b></a>
 </div>
 <section id="preview" class="demo">
   <div class="section-heading">
@@ -39,14 +37,8 @@
 <h2>One parcel, two surfaces.</h2>
 </div><a class="text-link" href="https://github.com/1eedaegon/rumia/tree/main/examples/mobile">Run the example ↗</a>
 </div>
-  <p class="overview">Starting the Dioxus example at 20% produced these two system cards. The OS draws the title, status and progress bar.</p>
-<div class="listing">
-<div class="filebar"><span>main.rs / start a delivery</span><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/main.rs">Source ↗</a>
-</div>
-<pre tabindex="0"><code data-source="examples/mobile/src/main.rs"><span class="keyword">let</span> input = StartInput::progress(<span class="literal">"rumia:parcel"</span>, <span class="literal">"Parcel"</span>, <span class="literal">"On the way"</span>, 0.2);
-<span class="keyword">let</span> record = live.start(input).<span class="keyword">await</span>?;</code>
-</pre>
-</div>
+  <p class="overview">Start the parcel at 20%. These captures show the same delivery running from the Dioxus example on an iPhone simulator and an Android emulator.</p>
+<!-- example examples/tauri/delivery.js | import | export function markDelivered -->
   <div class="captures">
     <figure><figcaption><strong>iPhone Lock Screen</strong><span>iPhone 16 simulator · iOS 18.0</span></figcaption>
 <div><img src="assets/parcel-ios.png" width="1090" height="270" alt="iOS Live Activity showing Parcel, On the way and a one-fifth-full progress bar">
@@ -56,276 +48,13 @@
 </div></figure>
   </div>
 </section>
-<section class="chapter guide" id="tauri">
-<div class="guide-head">
-<p class="eyebrow">Integration / JavaScript</p>
-<h2>Tauri quickstart.</h2>
-<p class="summary">Use the released Tauri 2 plugin from your webview. The Rust plugin and npm client below are both version 0.16.1.</p>
-<div class="refs"><a href="#tauri-start">Start a delivery ↓</a><a href="#tauri-layout">Custom TSX layout ↓</a>
-</div>
-</div>
-<div>
-<section class="step">
-<h3>Install and initialize the host.</h3>
-<p>Start in the root of an existing Tauri 2 app with Rust 1.90+. Install the two packages.</p>
-<pre tabindex="0" class="shell"><code>cargo add tauri-plugin-live-activity@0.16.1 --manifest-path src-tauri/Cargo.toml
-npm install tauri-plugin-live-activity@0.16.1</code>
-</pre>
-<p>Generate the native project for your target with <code>npx tauri ios init</code> or <code>npx tauri android init</code>. On macOS, install Xcode and XcodeGen for iOS. Run setup after initialization and whenever you regenerate the native project.</p>
-<pre tabindex="0" class="shell"><code>npx tauri-plugin-live-activity setup</code>
-</pre>
-<p>Setup adds plugin permissions and the iOS widget extension on macOS. Register the plugin on the existing builder in <code>src-tauri/src/lib.rs</code>, before its <code>.run(…)</code> call.</p>
-<pre tabindex="0" class="shell"><code>tauri::Builder::default()
-    .plugin(tauri_plugin_live_activity::init())</code>
-</pre>
-</section>
-<section class="step" id="tauri-start">
-<h3>Start on a user action.</h3>
-<p>Put this module in the frontend. Call <code>startDelivery()</code> when the user starts tracking. Android needs notification access. Surface the error in the UI if permission is denied. Keep the returned <code>id</code> for this delivery.</p>
-<div class="listing">
-<div class="filebar"><span>delivery.js</span><a href="https://github.com/1eedaegon/rumia/blob/main/examples/tauri/delivery.js">Source ↗</a>
-</div>
-<pre tabindex="0"><code data-source="examples/tauri/delivery.js"><span class="keyword">import</span> { start, update, end, getCapabilities, requestPermissions } <span class="keyword">from</span> <span class="literal">'tauri-plugin-live-activity'</span>;
-
-<span class="keyword">export</span> <span class="keyword">async</span> <span class="keyword">function</span> ensureNotifications() {
-  <span class="keyword">const</span> { platform } = <span class="keyword">await</span> getCapabilities();
-  <span class="keyword">if</span> (platform === <span class="literal">'android'</span>) {
-    <span class="keyword">const</span> permission = <span class="keyword">await</span> requestPermissions(<span class="literal">'notifications'</span>);
-    <span class="keyword">if</span> (permission.notifications !== <span class="literal">'granted'</span>) {
-      <span class="keyword">throw</span> <span class="keyword">new</span> Error(<span class="literal">'Enable notification permission to show the delivery.'</span>);
-    }
-  }
-}
-
-<span class="keyword">export</span> <span class="keyword">async</span> <span class="keyword">function</span> startDelivery() {
-  <span class="keyword">await</span> ensureNotifications();
-  <span class="keyword">return</span> start({
-    activityKey: <span class="literal">'rumia:parcel'</span>,
-    schemaVersion: 1,
-    template: <span class="literal">'progress'</span>,
-    fallback: <span class="literal">'notification'</span>,
-    snapshot: { revision: 0, title: <span class="literal">'Parcel'</span>, status: <span class="literal">'On the way'</span>, progress: 0.2 },
-  });
-}</code>
-</pre>
-</div>
-</section>
-<section class="step">
-<h3>Update the same activity.</h3>
-<p>Call <code>markDelivered(id)</code> when the parcel arrives. Send a complete snapshot with a higher revision. Call <code>endDelivery(id)</code> when tracking is finished.</p>
-<div class="listing">
-<div class="filebar"><span>delivery.js</span><a href="https://github.com/1eedaegon/rumia/blob/main/examples/tauri/delivery.js">Source ↗</a>
-</div>
-<pre tabindex="0"><code data-source="examples/tauri/delivery.js"><span class="keyword">export</span> <span class="keyword">function</span> markDelivered(id) {
-  <span class="keyword">return</span> update({ id, snapshot: { revision: 1, title: <span class="literal">'Parcel'</span>, status: <span class="literal">'Delivered'</span>, progress: 1 } });
-}
-
-<span class="keyword">export</span> <span class="keyword">function</span> endDelivery(id) {
-  <span class="keyword">return</span> end({ id, policy: { kind: <span class="literal">'immediate'</span> } });
-}</code>
-</pre>
-</div>
-<p>Launch the mobile app with <code>npx tauri ios dev</code> or <code>npx tauri android dev</code>. Start the delivery and open the Lock Screen or notification shade before sending the update.</p>
-</section>
-<section class="step" id="tauri-layout">
-<h3>Design a custom card with TSX.</h3>
-<p>For a custom layout, place this file next to <code>delivery.js</code> and use TypeScript’s <code>react-jsx</code> transform. The plugin supplies the JSX runtime. The two bindings read from the snapshot. iOS renders the stack, while Android maps its text and progress nodes to a notification.</p>
-<div class="listing">
-<div class="filebar"><span>parcel-card.tsx</span><a href="https://github.com/1eedaegon/rumia/blob/main/examples/tauri/parcel-card.tsx">Source ↗</a>
-</div>
-<pre tabindex="0"><code data-source="examples/tauri/parcel-card.tsx">/** @jsxImportSource tauri-plugin-live-activity/jsx */
-<span class="keyword">import</span> { Progress, Text, VStack } <span class="keyword">from</span> <span class="literal">'tauri-plugin-live-activity/jsx'</span>;
-<span class="keyword">import</span> { startLayout, updateLayout, endLayout } <span class="keyword">from</span> <span class="literal">'tauri-plugin-live-activity'</span>;
-<span class="keyword">import</span> { ensureNotifications } <span class="keyword">from</span> <span class="literal">'./delivery.js'</span>;
-
-<span class="keyword">const</span> lockScreen = (
-  &lt;VStack alignment=<span class="literal">"leading"</span> spacing={8}&gt;
-    &lt;Text&gt;Parcel&lt;/Text&gt;
-    &lt;Text bind=<span class="literal">"status"</span> /&gt;
-    &lt;Progress bind=<span class="literal">"done"</span> /&gt;
-  &lt;/VStack&gt;
-);
-
-<span class="keyword">export</span> <span class="keyword">async</span> <span class="keyword">function</span> startCard() {
-  <span class="keyword">await</span> ensureNotifications();
-  <span class="keyword">return</span> startLayout({
-    activityKey: <span class="literal">'rumia:parcel-card'</span>,
-    schemaVersion: 2,
-    fallback: <span class="literal">'notification'</span>,
-    layout: { lockScreen },
-    snapshot: { revision: 0, values: { status: <span class="literal">'On the way'</span>, done: 0.2 } },
-  });
-}
-
-<span class="keyword">export</span> <span class="keyword">function</span> deliverCard(id: string) {
-  <span class="keyword">return</span> updateLayout({ id, snapshot: { revision: 1, values: { status: <span class="literal">'Delivered'</span>, done: 1 } } });
-}
-
-<span class="keyword">export</span> <span class="keyword">function</span> dismissCard(id: string) {
-  <span class="keyword">return</span> endLayout({ id, policy: { kind: <span class="literal">'immediate'</span> } });
-}</code>
-</pre>
-</div>
-<p>Call <code>startCard()</code> from the start action, save its returned ID, then pass that ID to <code>deliverCard</code> and <code>dismissCard</code> on the corresponding events. The screenshots above show the built-in progress template.</p>
-</section>
-</div>
-</section>
-<section class="chapter guide" id="dioxus">
-<div class="guide-head">
-<p class="eyebrow">Integration / Rust</p>
-<h2>Dioxus quickstart.</h2>
-<p class="summary">Rumia provides a liveactivity connection to Dioxus components. The delivery app uses Dioxus 0.7.10 and liveactivity 0.16.3.</p>
-<div class="refs"><a href="#dioxus-lifecycle">Handle updates ↓</a><a href="#dioxus-run">Run the app ↓</a>
-</div>
-</div>
-<div>
-<section class="step">
-<h3>Install and configure the native host.</h3>
-<p>In your Dioxus mobile app, add Rumia from Git. For a runnable reference, clone the repository and open <code>examples/mobile</code>. The example includes the native files and build scripts used for the captures above.</p>
-<pre tabindex="0" class="shell"><code>cargo add --git https://github.com/1eedaegon/rumia rumia</code>
-</pre>
-<p>For iOS, enable <code>NSSupportsLiveActivities</code> on the host and embed the matching WidgetKit extension. Android needs the released liveupdate 0.12.2 AAR, notification permission and a backend that uses the app’s private files directory.</p>
-<div class="refs"><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/ios/embed-simulator-widget.sh">iOS widget setup ↗</a><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/android.rs">Android backend ↗</a><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/android/MainActivity.kt">Android permission ↗</a>
-</div>
-</section>
-<section class="step">
-<h3>Connect once at the app root.</h3>
-<p>Supply a connection factory to the provider. On Android, this app imports its configured backend. On iOS, the engine builder selects ActivityKit.</p>
-<div class="listing">
-<div class="filebar"><span>main.rs</span><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/main.rs">Source ↗</a>
-</div>
-<pre tabindex="0"><code data-source="examples/mobile/src/main.rs"><span class="keyword">use</span> dioxus::prelude::*;
-<span class="keyword">use</span> rumia::liveactivity::{EndInput, LiveActivity, StartInput, UpdateInput};
-<span class="keyword">use</span> rumia::{provide_live_activity, use_live_activity};
-
-#[cfg(target_os = <span class="literal">"android"</span>)]
-mod android;
-
-#[cfg(target_os = <span class="literal">"android"</span>)]
-<span class="keyword">use</span> android::connect;
-
-#[cfg(not(target_os = <span class="literal">"android"</span>))]
-<span class="keyword">fn</span> connect() -&gt; rumia::liveactivity::Result&lt;LiveActivity&gt; {
-    LiveActivity::builder().build()
-}
-
-<span class="keyword">fn</span> main() {
-    dioxus::launch(app);
-}
-
-<span class="keyword">fn</span> app() -&gt; Element {
-    <span class="keyword">let</span> connection = provide_live_activity(connect);
-    <span class="keyword">if</span> <span class="keyword">let</span> Err(error) = connection {
-        <span class="keyword">return</span> rsx! { p { <span class="literal">"{error}"</span> } };
-    }
-    rsx! { Delivery {} }
-}</code>
-</pre>
-</div>
-</section>
-<section class="step" id="dioxus-lifecycle">
-<h3>Keep the ID across user actions.</h3>
-<p>The start call returns an activity record. Store its ID in component state. Each tap advances one stage, sends the request and keeps the ID until immediate dismissal.</p>
-<div class="listing">
-<div class="filebar"><span>main.rs / DeliveryStage::advance</span><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/main.rs">Source ↗</a>
-</div>
-<pre tabindex="0"><code data-source="examples/mobile/src/main.rs"><span class="keyword">async</span> <span class="keyword">fn</span> advance(
-    &amp;self,
-    live: &amp;LiveActivity,
-) -&gt; rumia::liveactivity::Result&lt;(Self, &amp;'static str)&gt; {
-    <span class="keyword">match</span> self {
-        Self::Ready =&gt; {
-            <span class="keyword">let</span> input = StartInput::progress(<span class="literal">"rumia:parcel"</span>, <span class="literal">"Parcel"</span>, <span class="literal">"On the way"</span>, 0.2);
-            <span class="keyword">let</span> record = live.start(input).<span class="keyword">await</span>?;
-            Ok((Self::OnTheWay(record.id), <span class="literal">"On the way"</span>))
-        }
-        Self::OnTheWay(id) =&gt; {
-            live.update(UpdateInput::progress(id, 1, <span class="literal">"Parcel"</span>, <span class="literal">"Delivered"</span>, 1.0))
-                .<span class="keyword">await</span>?;
-            Ok((Self::Delivered(id.clone()), <span class="literal">"Delivered"</span>))
-        }
-        Self::Delivered(id) =&gt; {
-            live.end(EndInput::immediate(id)).<span class="keyword">await</span>?;
-            Ok((Self::Ready, <span class="literal">"Ended"</span>))
-        }
-    }
-}</code>
-</pre>
-</div>
-<p>Read the handle in the child and clone it into the async click handler. Disable the button while a request is in flight and surface engine errors in the app.</p>
-<div class="listing">
-<div class="filebar"><span>main.rs</span><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/main.rs">Source ↗</a>
-</div>
-<pre tabindex="0"><code data-source="examples/mobile/src/main.rs">#[component]
-<span class="keyword">fn</span> Delivery() -&gt; Element {
-    <span class="keyword">let</span> live = use_live_activity()?;
-    <span class="keyword">let</span> mut stage = use_signal(|| DeliveryStage::Ready);
-    <span class="keyword">let</span> mut busy = use_signal(|| false);
-    <span class="keyword">let</span> mut status = use_signal(|| <span class="literal">"Ready"</span>.to_string());
-    rsx! {
-        main {
-            h1 { <span class="literal">"Rumia delivery"</span> }
-            p { <span class="literal">"{status}"</span> }
-            button {
-                disabled: busy(),
-                onclick: <span class="keyword">move</span> |_| {
-                    <span class="keyword">let</span> live = live.clone();
-                    <span class="keyword">async</span> <span class="keyword">move</span> {
-                        <span class="keyword">if</span> busy() { <span class="keyword">return</span>; }
-                        busy.set(true);
-                        <span class="keyword">match</span> stage().advance(&amp;live).<span class="keyword">await</span> {
-                            Ok((next, message)) =&gt; {
-                                stage.set(next);
-                                status.set(message.into());
-                            }
-                            Err(error) =&gt; status.set(error.to_string()),
-                        }
-                        busy.set(false);
-                    }
-                },
-                {stage().button()}
-            }
-        }
-    }
-}</code>
-</pre>
-</div>
-</section>
-<section class="step" id="dioxus-run">
-<h3>Run the mobile example.</h3>
-<p>Use Rust 1.96 and Dioxus CLI 0.7.10. Clone the repository once. Run each platform’s commands from the repository root.</p>
-<pre tabindex="0" class="shell"><code>git clone https://github.com/1eedaegon/rumia.git
-cd rumia</code>
-</pre>
-<h4>iPhone simulator</h4>
-<p>Install Xcode, XcodeGen, jq and the iOS simulator Rust target. Boot an iPhone simulator, then substitute its UDID in the test command. The script builds the app, embeds the extension and drives the three actions.</p>
-<pre tabindex="0" class="shell"><code>xcrun simctl list devices booted
-tests/ios/run.sh &lt;simulator-udid&gt;</code>
-</pre>
-<h4>Android emulator</h4>
-<p>Start an English-language API 36 x86_64 emulator with the Android SDK, NDK and JDK installed. Substitute its serial for <code>emulator-5554</code> if needed.</p>
-<pre tabindex="0" class="shell"><code>rustup target add x86_64-linux-android
-examples/mobile/android/build.sh x86_64-linux-android
-apk_root=examples/mobile/target/dx/x86_64-linux-android/debug/android
-adb -s emulator-5554 install -r "$apk_root/app/app/build/outputs/apk/debug/app-debug.apk"
-ANDROID_SERIAL=emulator-5554 python3 tests/android_delivery.py</code>
-</pre><a href="https://github.com/1eedaegon/rumia/tree/main/examples/mobile">Full build prerequisites and device signing ↗</a>
-</section>
-</div>
-</section>
-<section class="chapter" id="support">
-<div>
-<p class="eyebrow">Compatibility</p>
-<h2>Where it appears.</h2>
-</div>
-<div><dl>
-<dt>iPhone · iOS 16.1+</dt><dd>Lock Screen and, on supported hardware, Dynamic Island. The Dioxus delivery example targets iOS 16.2+.</dd>
-<dt>Android · API 26+</dt><dd>Ongoing notification. Android 16+ may promote it to a Live Update according to device capabilities and user settings.</dd>
-<dt>Custom layouts</dt><dd>iOS renders the layout tree. Android projects supported content into its notification template. Inspect <code>degradedFeatures</code> in the Tauri record or <code>degraded_features</code> in Rust for omitted elements.</dd>
-<dt>Web &amp; desktop</dt><dd>The default backend reports unsupported activity operations. The Rust test backend runs the lifecycle locally.</dd></dl>
-<a href="https://github.com/1eedaegon/rumia#verification">See verified builds and test scope ↗</a>
-</div>
-</section>
+<section class="chapter" id="support"><div><p class="eyebrow">Documentation</p><h2>Build an activity.</h2></div>
+<div class="routes">
+<a id="tauri" href="docs/tauri.html"><strong>Use Rumia in Tauri</strong><span>Track a task from webview event handlers. ↗</span></a>
+<a id="dioxus" href="docs/dioxus.html"><strong>Use Rumia in Dioxus</strong><span>Connect component state and async RSX events. ↗</span></a>
+<a id="tauri-layout" href="docs/layouts.html"><strong>Design a custom card</strong><span>Bind native text and progress to your own data. ↗</span></a>
+<a id="dioxus-run" href="docs/first-activity.html"><strong>Run your first activity</strong><span>Follow a delivery from dispatch to dismissal. ↗</span></a>
+</div></section>
 <section class="chapter" id="contribute">
 <div>
 <p class="eyebrow">Open source</p>

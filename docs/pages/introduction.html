@@ -1,0 +1,7 @@
+<p class="deck">Rumia lets a mobile app keep a task visible after its window leaves the screen. A parcel, a workout or a download can keep showing its latest progress.</p>
+<h2>Start with a progress activity</h2>
+<p>Create a handle with a stable key and a title. Start it when the work begins, update it as the work progresses and end it when the user is done. The three exported functions below are event handlers for separate moments in the same delivery.</p>
+<!-- example examples/tauri/delivery.js -->
+<p>In a Dioxus component, obtain the same lifecycle with <code>use_progress_activity</code>. The handle stays available across renders. The <a href="first-activity.html">first activity guide</a> takes a parcel all the way to the native screen.</p>
+<h2>Choose a surface</h2>
+<p>On iPhone, the activity appears on the Lock Screen and can appear in Dynamic Island on supported models. Android shows an ongoing notification and can promote it to a Live Update. Both support a progress template and a custom card with bound values.</p>

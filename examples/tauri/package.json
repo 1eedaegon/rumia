@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
-    "tauri-plugin-live-activity": "0.16.1"
+    "@1eedaegon/rumia": "file:../.."
   },
   "devDependencies": {
     "typescript": "7.0.2"

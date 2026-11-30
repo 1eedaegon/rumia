@@ -3565,7 +3565,9 @@ name = "rumia"
 version = "0.1.0"
 dependencies = [
  "dioxus-core",
+ "futures-util",
  "liveactivity",
+ "manganis",
 ]
 
 [[package]]

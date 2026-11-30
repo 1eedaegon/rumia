@@ -122,3 +122,33 @@ figure img { display: block; width: min(100%,395px); height: auto; border-radius
 @media (max-width:759px) {
   .listing pre, .chapter pre { white-space: pre-wrap; overflow-wrap: anywhere }
 }
+
+.routes { display: grid; gap: 0 }
+.routes a { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--rule); text-decoration: none }
+.routes a:hover strong { text-decoration: underline }
+.routes strong { font-size: 1.1rem }
+.routes span { font: .8rem/1.5 var(--mono); color: var(--muted) }
+.doc-frame { display: grid; grid-template-columns: minmax(140px,210px) minmax(0,750px); gap: clamp(24px,6vw,90px); padding-block: 42px 72px; align-items: start }
+.doc-frame nav { display: grid; gap: 20px; position: sticky; top: 20px; max-height: 94vh; overflow: auto; margin: 0 }
+.doc-frame nav strong { display: block; font: .72rem var(--mono); color: var(--muted); margin: 0 10px 7px }
+.doc-frame nav a { display: block; min-height: auto; padding: 6px 10px; line-height: 1.35; border-left: 1px solid var(--rule) }
+.doc-frame nav a[aria-current] { color: white; border-color: white; background: var(--panel) }
+.doc-frame article { min-width: 0 }
+.doc-frame h1 { font-size: clamp(2.8rem,5vw,4.5rem); margin: 12px 0 20px }
+.doc-frame h2 { font-size: clamp(1.4rem,2.4vw,2rem); margin: 34px 0 13px; letter-spacing: -.04em }
+.doc-frame p,.doc-frame dd { color: var(--muted); max-width: 72ch; margin-bottom: 14px }
+.doc-frame .deck { color: var(--ink); font-size: 1.13rem }
+.doc-frame .filebar span { overflow-wrap: anywhere }
+.doc-frame pre { overflow-x: auto; background: var(--panel); padding: 16px; border: 1px solid var(--rule); border-radius: 5px; font: .84rem/1.65 var(--mono) }
+.doc-frame .listing pre { border: 0; margin: 0 }
+.doc-frame .listing,.doc-frame article > pre { margin: 16px 0 20px }
+.doc-frame p code,.doc-frame dt code { font-size: .9em; overflow-wrap: anywhere; color: var(--ink) }
+.pagination { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; border-top: 1px solid var(--rule); margin-top: 35px; padding-top: 22px }
+.contents-jump { display: none }
+@media(max-width:759px) {
+ .doc-frame { display: flex; flex-direction: column; align-items: stretch; gap: 22px; padding-top: 20px }
+ .doc-frame nav { position: static; order: 2; grid-template-columns: 1fr 1fr; max-height: none }
+ .doc-frame nav a { min-height: 36px }
+ .contents-jump { display: inline-block; align-self: start; font: .8rem/2 var(--mono) }
+ .doc-frame pre { white-space: pre-wrap; overflow-wrap: anywhere }
+}

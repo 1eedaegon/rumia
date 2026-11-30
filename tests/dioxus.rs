@@ -82,3 +82,52 @@ fn descendants_receive_the_original_connection_error() {
     }
     VirtualDom::new(app).rebuild_in_place();
 }
+
+#[test]
+fn a_progress_hook_keeps_the_activity_across_component_renders() {
+    use rumia::use_progress_activity;
+    fn app() -> Element {
+        provide_live_activity(|| {
+            LiveActivity::builder()
+                .backend(testkit::MemoryBackend::new())
+                .build()
+        })
+        .unwrap();
+        rsx! { Consumer {} }
+    }
+    #[component]
+    fn Consumer() -> Element {
+        let parcel = use_progress_activity("parcel", "Parcel").unwrap();
+        let mut started = use_signal(|| false);
+        block_on(async {
+            if !started() {
+                assert!(parcel.end().await.is_err());
+                parcel.start("Packed", 0.0).await.unwrap();
+                assert!(parcel.start("Packed", 0.0).await.is_err());
+                started.set(true);
+            } else {
+                assert!(parcel.update("Bad", 2.0).await.is_err());
+                assert_eq!(
+                    parcel
+                        .update("Delivered", 1.0)
+                        .await
+                        .unwrap()
+                        .snapshot
+                        .revision,
+                    1
+                );
+                parcel.end().await.unwrap();
+                assert!(parcel.update("Late", 0.5).await.is_err());
+                parcel.start("Second delivery", 0.0).await.unwrap();
+                parcel.end().await.unwrap();
+                STARTS.set(STARTS.get() + 1);
+            }
+        });
+        rsx! {}
+    }
+    STARTS.set(0);
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    dom.render_immediate(&mut dioxus::dioxus_core::NoOpMutations);
+    assert_eq!(STARTS.get(), 1);
+}

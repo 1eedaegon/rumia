@@ -1,30 +1,15 @@
-import { start, update, end, getCapabilities, requestPermissions } from 'tauri-plugin-live-activity';
+import { progressActivity } from '@1eedaegon/rumia';
 
-export async function ensureNotifications() {
-  const { platform } = await getCapabilities();
-  if (platform === 'android') {
-    const permission = await requestPermissions('notifications');
-    if (permission.notifications !== 'granted') {
-      throw new Error('Enable notification permission to show the delivery.');
-    }
-  }
+const parcel = progressActivity({ key: 'rumia:parcel', title: 'Parcel' });
+
+export function startDelivery() {
+  return parcel.start('On the way', 0.2);
 }
 
-export async function startDelivery() {
-  await ensureNotifications();
-  return start({
-    activityKey: 'rumia:parcel',
-    schemaVersion: 1,
-    template: 'progress',
-    fallback: 'notification',
-    snapshot: { revision: 0, title: 'Parcel', status: 'On the way', progress: 0.2 },
-  });
+export function markDelivered() {
+  return parcel.update('Delivered', 1);
 }
 
-export function markDelivered(id) {
-  return update({ id, snapshot: { revision: 1, title: 'Parcel', status: 'Delivered', progress: 1 } });
-}
-
-export function endDelivery(id) {
-  return end({ id, policy: { kind: 'immediate' } });
+export function endDelivery() {
+  return parcel.end();
 }

@@ -7,7 +7,7 @@ import { chromium } from 'playwright-core';
 import { PNG } from 'pngjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
-const url = process.env.SITE_URL || pathToFileURL(resolve(repo, 'site/index.html')).href;
+const url = process.env.SITE_URL || pathToFileURL(resolve(repo, 'target/pages/index.html')).href;
 const artifacts = process.env.CAPTURE_DIR || resolve(repo, 'target/design-review');
 let browser;
 before(async () => {
@@ -30,27 +30,24 @@ function checkDither(buffer) {
 async function checkGuides(page, width) {
   await page.keyboard.press('Tab');
   assert.equal(await page.locator(':focus').getAttribute('href'), '#main');
-  for (const id of ['tauri','dioxus']) {
-    await page.locator(`.hero a[href="#${id}"]`).click();
-    assert.equal(new URL(page.url()).hash, '#'+id);
-    assert.ok(await page.locator('#'+id).isVisible());
+  await page.getByRole('link', { name: 'Get started', exact: true }).click();
+  const contents = page.getByRole('navigation', { name: 'Documentation' });
+  for (const [name, sample] of [
+    ['Installation', /npm install github:1eedaegon\/rumia/],
+    ['First activity', /parcel.start/],
+    ['Dioxus', /use_progress_activity/],
+    ['Tauri', /progressActivity/],
+    ['Custom layouts', /use_layout_activity/],
+    ['API reference', /revision/],
+  ]) {
+    await contents.getByRole('link', { name, exact: true }).click();
+    assert.match(await page.locator('article').innerText(), sample);
+    assert.equal(await page.locator('h1').count(), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.equal(await contents.getByRole('link', {name, exact: true}).getAttribute('aria-current'), 'page');
+    if (name === 'Dioxus') await page.screenshot({ path: resolve(artifacts, `usage-${width}.png`) });
   }
-  assert.equal(await page.getByRole('tab').count(), 0);
-  assert.equal(await page.getByRole('radio').count(), 0);
-  const tauri = page.locator('#tauri');
-  const rust = page.locator('#dioxus');
-  assert.match(await tauri.innerText(), /requestPermissions/);
-  assert.match(await rust.innerText(), /use_live_activity/);
-  for (const section of [tauri, rust]) {
-    assert.ok(await section.locator('code[data-source]').count() > 0);
-    const sample = section.locator('code[data-source]').first();
-    assert.ok(await sample.isVisible());
-  }
-  const layout = page.locator('#tauri-layout');
-  assert.match(await layout.innerText(), /<Progress bind="done"/);
-  await layout.scrollIntoViewIfNeeded();
-  await layout.locator('h3').evaluate(el => el.scrollIntoView({block: 'start'}));
-  await page.screenshot({ path: resolve(artifacts, `usage-${width}.png`) });
+  await page.goto(url);
 }
 
 for (const [width, height] of [[320,740], [390,844], [768,1024], [1440,900]]) {

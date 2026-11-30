@@ -1,0 +1,12 @@
+<p class="deck">Track one parcel through dispatch, delivery and dismissal. Begin with a configured mobile host from <a href="installation.html">Installation</a>.</p>
+<h2>1. Create the handle</h2>
+<p>Give this shipment a stable key and a short display title. In a Tauri view, keep the handle for the lifetime of the delivery.</p>
+<!-- example examples/tauri/delivery.js | import | export function startDelivery -->
+<p>In Dioxus, call the hook unconditionally inside the component, above the <code>rsx!</code> block.</p>
+<!-- example examples/mobile/src/main.rs | let parcel = use_progress_activity | let card = -->
+<h2>2. Start, then inspect the device</h2>
+<p>Call <code>parcel.start("On the way", 0.2)</code> from a user action and await it. On Android, allow notifications when prompted. Open the iPhone Lock Screen or expand the Android notification shade and look for “Parcel” and a one-fifth-full bar.</p>
+<div class="captures"><figure><figcaption>iOS 18 · iPhone 16 simulator</figcaption><div><img src="../assets/parcel-ios.png" alt="Parcel Live Activity showing On the way at 20 percent"></div></figure><figure><figcaption>Android API 36 · emulator</figcaption><div><img src="../assets/parcel-android.png" alt="Parcel ongoing notification showing On the way with a progress bar"></div></figure></div>
+<h2>3. Update and finish</h2>
+<p>On delivery, await <code>parcel.update("Delivered", 1.0)</code>. The existing card fills up. When tracking is finished, await <code>parcel.end()</code> to dismiss it. The same handle can start a new generation after dismissal.</p>
+<p>See the complete event handlers for <a href="tauri.html">Tauri</a> or <a href="dioxus.html">Dioxus</a>.</p>

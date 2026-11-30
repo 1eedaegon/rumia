@@ -1,8 +1,8 @@
 # Delivery in Dioxus
 
-A three-button sequence drives the native progress template through Rumia. Start the parcel, mark it delivered, then end the activity. The engine keeps the activity key and revisions consistent with the [Tauri example](../tauri/delivery.js).
+A three-button sequence drives a Rumia progress activity. Select **Use custom layout** before starting to exercise the native layout hook with the same delivery events. Start the parcel, mark it delivered, then end the activity. The engine keeps the activity key and revisions consistent with the [Tauri example](../tauri/delivery.js).
 
-Use Dioxus CLI 0.7.10 and Rust 1.96. Run platform build commands in this directory. Rumia's provider also accepts a builder with an event sink for custom layouts. Android actions stored while the app is away must be drained with `live.sync_events().await` on return. To support iOS button intents in a shipping app, link ActivityKitIntent and its metadata into the app target. This demo exercises the progress template.
+Use Dioxus CLI 0.7.10 and Rust 1.96. Run platform build commands in this directory. Rumia's provider also accepts a builder with an event sink for custom layouts. Android actions stored while the app is away must be drained with `live.sync_events().await` on return. To support iOS button intents in a shipping app, link ActivityKitIntent and its metadata into the app target. Both modes use the same app root provider.
 
 ## iPhone simulator
 
@@ -27,7 +27,7 @@ rustup target add x86_64-linux-android
 adb -s emulator-5554 install -r target/dx/x86_64-linux-android/debug/android/app/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The build helper configures Kotlin 2.2.10 inside a project-local Gradle home. Dioxus CLI 0.7.10 generates Kotlin 2.0.20, which cannot read the AAR’s Kotlin metadata. Install the generated debug APK on the emulator. Open the app and allow notifications when prompted. The example uses the host Activity’s private files directory and the released liveupdate 0.12.2 AAR. The fetch script verifies its SHA-256 digest. If you change the engine version, check the compatible AAR and digest together.
+The build helper configures Kotlin 2.2.10 inside a project-local Gradle home. Dioxus CLI 0.7.10 generates Kotlin 2.0.20, which cannot read the AAR’s Kotlin metadata. Install the generated debug APK on the emulator. Open the app and allow notifications when prompted. Rumia’s provider uses the host Activity’s private files directory and the released liveupdate 0.12.2 AAR. The fetch script verifies its SHA-256 digest. If you change the engine version, check the compatible AAR and digest together.
 
 To repeat the device test, use an English-language emulator and run from the repository root after installation:
 

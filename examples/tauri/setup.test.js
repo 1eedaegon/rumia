@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+test('Rumia previews host installation in a fresh Tauri project without writing its manifest', t => {
+  const root = mkdtempSync(join(tmpdir(), 'rumia-setup-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const host = join(root, 'src-tauri');
+  mkdirSync(join(host, 'src'), { recursive: true });
+  writeFileSync(join(host, 'tauri.conf.json'), '{}');
+  writeFileSync(join(host, 'src/lib.rs'), '');
+  const manifest = '[package]\nname="rumia-test-host"\nversion="0.1.0"\nedition="2024"\n';
+  writeFileSync(join(host, 'Cargo.toml'), manifest);
+  const cli = fileURLToPath(new URL('node_modules/@1eedaegon/rumia/bindings/tauri/cli.js', import.meta.url));
+  const run = spawnSync(process.execPath, [cli, 'setup', '--dry-run'], { cwd: root, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /would add/i);
+  assert.equal(readFileSync(join(host, 'Cargo.toml'), 'utf8'), manifest);
+});

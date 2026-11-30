@@ -2,7 +2,16 @@
 #![forbid(unsafe_code)]
 
 use dioxus_core::{provide_context, try_consume_context, use_hook};
-use liveactivity::{Error, LiveActivity, Result};
+pub use liveactivity::{ActivityRecord, Error, LiveActivity, Result};
+
+pub mod layout;
+mod progress;
+mod session;
+pub use layout::{LayoutActivity, use_layout_activity};
+pub use progress::{ProgressActivity, use_progress_activity};
+
+#[cfg(target_os = "android")]
+mod android;
 
 /// The engine and request types shared with the Tauri plugin.
 pub use liveactivity;
@@ -29,4 +38,12 @@ pub fn use_live_activity() -> Result<LiveActivity> {
             )
         })?
         .0
+}
+
+/// Mount Rumia once in the app root, before rendering activity consumers.
+pub fn provide_rumia() -> Result<LiveActivity> {
+    #[cfg(target_os = "android")]
+    return provide_live_activity(android::connect);
+    #[cfg(not(target_os = "android"))]
+    provide_live_activity(|| LiveActivity::builder().build())
 }

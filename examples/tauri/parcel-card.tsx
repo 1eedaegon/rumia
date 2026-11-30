@@ -1,31 +1,28 @@
-/** @jsxImportSource tauri-plugin-live-activity/jsx */
-import { Progress, Text, VStack } from 'tauri-plugin-live-activity/jsx';
-import { startLayout, updateLayout, endLayout } from 'tauri-plugin-live-activity';
-import { ensureNotifications } from './delivery.js';
+/** @jsxImportSource @1eedaegon/rumia/jsx */
+import { layoutActivity } from '@1eedaegon/rumia';
+import { Progress, Text, VStack } from '@1eedaegon/rumia/jsx';
 
-const lockScreen = (
-  <VStack alignment="leading" spacing={8}>
-    <Text>Parcel</Text>
-    <Text bind="status" />
-    <Progress bind="done" />
-  </VStack>
-);
+const card = layoutActivity({
+  key: 'rumia:parcel-card',
+  layout: {
+    lockScreen: (
+      <VStack alignment="leading" spacing={8}>
+        <Text>Parcel</Text>
+        <Text bind="status" />
+        <Progress bind="done" />
+      </VStack>
+    ),
+  },
+});
 
-export async function startCard() {
-  await ensureNotifications();
-  return startLayout({
-    activityKey: 'rumia:parcel-card',
-    schemaVersion: 2,
-    fallback: 'notification',
-    layout: { lockScreen },
-    snapshot: { revision: 0, values: { status: 'On the way', done: 0.2 } },
-  });
+export function startCard() {
+  return card.start({ status: 'On the way', done: 0.2 });
 }
 
-export function deliverCard(id: string) {
-  return updateLayout({ id, snapshot: { revision: 1, values: { status: 'Delivered', done: 1 } } });
+export function deliverCard() {
+  return card.update({ status: 'Delivered', done: 1 });
 }
 
-export function dismissCard(id: string) {
-  return endLayout({ id, policy: { kind: 'immediate' } });
+export function dismissCard() {
+  return card.end();
 }

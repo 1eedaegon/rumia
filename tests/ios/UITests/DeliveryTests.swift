@@ -4,6 +4,12 @@ final class DeliveryTests: XCTestCase {
     func testDeliveryFromStartToEnd() {
         let app = XCUIApplication(bundleIdentifier: "dev.rumia.delivery")
         app.launch()
+        runDelivery(app)
+        app.buttons["Use custom layout"].tap()
+        runDelivery(app)
+    }
+
+    private func runDelivery(_ app: XCUIApplication) {
         let start = app.buttons["Start delivery"]
         XCTAssertTrue(start.waitForExistence(timeout: 30))
         start.tap()

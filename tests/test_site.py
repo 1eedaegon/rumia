@@ -6,7 +6,8 @@ from textwrap import dedent
 import unittest
 from urllib.parse import unquote, urlsplit
 
-SITE = Path(__file__).resolve().parents[1] / "site"
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "target" / "pages"
 
 
 class Page(HTMLParser):
@@ -42,14 +43,14 @@ class Page(HTMLParser):
 
 class PagesTest(unittest.TestCase):
     def test_published_calls_match_the_mobile_and_tauri_examples(self):
-        page = Page(SITE / "index.html")
-        self.assertEqual(set(page.samples), {
-            "examples/tauri/delivery.js",
-            "examples/tauri/parcel-card.tsx",
-            "examples/mobile/src/main.rs",
-        })
-        for path, samples in page.samples.items():
-            source = (SITE.parent / path).read_text().splitlines()
+        collected = {}
+        for file in SITE.rglob("*.html"):
+            for path, samples in Page(file).samples.items():
+                collected.setdefault(path, []).extend(samples)
+        self.assertTrue({"examples/tauri/delivery.js", "examples/tauri/parcel-card.tsx",
+                         "examples/mobile/src/main.rs"} <= set(collected))
+        for path, samples in collected.items():
+            source = (ROOT / path).read_text().splitlines()
             for sample in samples:
                 snippet = dedent(sample.strip("\n"))
                 for start in range(len(source)):
@@ -60,20 +61,21 @@ class PagesTest(unittest.TestCase):
                     self.fail(f"Published code differs from {path}: {snippet}")
 
     def test_navigation_under_the_repository_base_path(self):
-        home = SITE / "index.html"
-        page = Page(home)
-        self.assertTrue({"tauri", "dioxus", "support", "contribute"} <= page.ids)
-        for href in page.links:
-            with self.subTest(href=href):
-                url = urlsplit(href)
-                if url.scheme:
-                    self.assertEqual(url.scheme, "https")
-                    continue
-                self.assertFalse(url.path.startswith("/"))
-                target = SITE / unquote(url.path) if url.path else home
-                self.assertTrue(target.is_file())
-                if url.fragment:
-                    self.assertIn(url.fragment, Page(target).ids)
+        for name in ("introduction", "installation", "first-activity", "tauri",
+                     "dioxus", "ios", "android", "layouts", "api"):
+            self.assertTrue((SITE / "docs" / f"{name}.html").is_file(), name)
+        for file in SITE.rglob("*.html"):
+            for href in Page(file).links:
+                with self.subTest(file=file, href=href):
+                    url = urlsplit(href)
+                    if url.scheme:
+                        self.assertEqual(url.scheme, "https")
+                        continue
+                    self.assertFalse(url.path.startswith("/"))
+                    target = file.parent / unquote(url.path) if url.path else file
+                    self.assertTrue(target.is_file())
+                    if url.fragment:
+                        self.assertIn(url.fragment, Page(target).ids)
 
 
 if __name__ == "__main__":

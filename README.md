@@ -1,42 +1,49 @@
 # Rumia
 
-Native progress, timers and status updates for Tauri 2 and Dioxus 0.7 apps. Rumia shares the Rust [liveactivity](https://github.com/1eedaegon/liveactivity-rs) engine across the two frameworks. The engine draws iOS Live Activities through ActivityKit and projects Android Live Updates onto ongoing notifications.
+Start a Live Activity, update its progress and dismiss it from a Tauri or Dioxus app. Rumia keeps the activity handle and increments the revision for you. Use the progress template or build a native card with bound text and progress values.
 
-[Documentation](https://1eedaegon.github.io/rumia/) · [한국어](README.ko.md) · [Contributing](CONTRIBUTING.md)
+[Introduction](https://1eedaegon.github.io/rumia/docs/introduction.html) · [Installation](https://1eedaegon.github.io/rumia/docs/installation.html) · [First activity](https://1eedaegon.github.io/rumia/docs/first-activity.html) · [한국어](README.ko.md)
 
-## Pick your framework
+## Tauri
 
-| Framework | Install | First example |
-| --- | --- | --- |
-| Tauri 2 | The published Rust and npm packages named `tauri-plugin-live-activity` | [Delivery commands](examples/tauri/delivery.js) |
-| Dioxus 0.7 | `cargo add --git https://github.com/1eedaegon/rumia rumia` | [Mobile delivery app](examples/mobile) |
-
-### Tauri
-
-Run the plugin setup after generating the iOS or Android project. Add `.plugin(tauri_plugin_live_activity::init())` to the Tauri builder. On Android 13+, request notification permission from a user action before starting the activity.
+Install Rumia in your Tauri mobile app and configure the generated native project.
 
 ```sh
-cargo add tauri-plugin-live-activity@0.16.1 --manifest-path src-tauri/Cargo.toml
-npm install tauri-plugin-live-activity@0.16.1
-npx tauri-plugin-live-activity setup
+npm install github:1eedaegon/rumia
+npx rumia setup
 ```
 
-### Dioxus
+Register the host adapter shown by setup. In your frontend, create a handle and start it from a user action.
 
-The root calls `provide_live_activity(connect)` once per mount. Pass a closure that returns a configured `LiveActivity`. In a child, call `use_live_activity()?` and clone the handle into async UI actions. Initialization failures propagate to children with their original error codes. Rerenders reuse the connection. End activities explicitly so leaving a page does not interrupt delivery tracking.
+```js
+import { progressActivity } from '@1eedaegon/rumia';
 
-The provider accepts the engine’s own builder, including custom event sinks and backends. On Android the host must package the matching AAR, supply the app files directory for layouts and request notification permission. On iOS the host must embed a WidgetKit extension containing the engine’s renderer. The example includes platform build instructions. [Dioxus integration](examples/mobile) · [Engine integration guide](https://github.com/1eedaegon/liveactivity-rs/blob/v0.16.3/docs/framework-integration.md)
+const parcel = progressActivity({ key: 'rumia:parcel', title: 'Parcel' });
+export const dispatch = () => parcel.start('On the way', 0.2);
+export const deliver = () => parcel.update('Delivered', 1);
+export const dismiss = () => parcel.end();
+```
 
-[Architecture and scope](docs/design.md)
+[Tauri guide](https://1eedaegon.github.io/rumia/docs/tauri.html) · [Custom layout in TSX](examples/tauri/parcel-card.tsx)
+
+## Dioxus
+
+```sh
+cargo add --git https://github.com/1eedaegon/rumia rumia
+```
+
+Mount `provide_rumia()` in the app root. In a descendant component, call `use_progress_activity("rumia:parcel", "Parcel")?` and clone the handle into an async RSX event handler. Use `use_layout_activity` for a native card of your own. The mobile example includes the widget extension and Android host configuration.
+
+[Dioxus guide](https://1eedaegon.github.io/rumia/docs/dioxus.html) · [Runnable mobile app](examples/mobile) · [API reference](https://1eedaegon.github.io/rumia/docs/api.html)
 
 ## Verification
 
 | Check | Scope |
 | --- | --- |
 | Dioxus component tests | Provider reuse on rerender, missing provider, startup errors and a full in-memory start/update/end lifecycle |
-| Tauri guest client | Progress and TSX layout commands against the published npm client and mocked Tauri IPC, including Android notification permission outcomes |
-| iPhone simulator | iPhone 16, iOS 18.0, Xcode 26.3. The installed Dioxus app included its WidgetKit extension. XCTest passed start, update and end |
-| Android emulator | API 36, x86_64. The Dioxus UI test accepted the notification permission dialog and drove start, update and end. The device test found the posted notification and checked its removal |
+| Tauri guest client | Rumia progress and TSX sessions, sequencing and permission errors with mocked IPC. Both sessions also exercised in an Android API 36 Tauri webview. |
+| iPhone simulator | iPhone 16, iOS 18.0, Xcode 26.3. The installed Dioxus app included its WidgetKit extension. XCTest drove start, update and end for both progress and custom layout handles |
+| Android emulator | API 36, x86_64. The Dioxus UI test accepted the notification permission dialog and drove start, update and end. The device test checked posting and dismissal for both the template and the custom card |
 | Native examples | See the [mobile build and test instructions](examples/mobile) for the platforms exercised |
 | Pages | Verbatim source snippets, local assets, native screenshots, keyboard navigation and four browser widths. CI deploys after the checks pass on main |
 

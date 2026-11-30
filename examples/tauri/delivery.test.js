@@ -10,11 +10,11 @@ test('passes the delivery lifecycle through the published Tauri IPC client', asy
   mockIPC((command, { input }) => {
     calls.push([command, input]);
     if (command.endsWith('|get_capabilities')) return { platform: 'ios' };
-    return { id: 'parcel-7' };
+    return { id: 'parcel-7', snapshot: input?.snapshot };
   });
   const { id } = await startDelivery();
-  await markDelivered(id);
-  await endDelivery(id);
+  await markDelivered();
+  await endDelivery();
   assert.deepEqual(calls, [
     ['plugin:live-activity|get_capabilities', undefined],
     ['plugin:live-activity|start', {
@@ -26,7 +26,7 @@ test('passes the delivery lifecycle through the published Tauri IPC client', asy
   ]);
 });
 
-for (const notifications of ['granted', 'denied']) {
+for (const notifications of ['denied', 'granted']) {
   test(`Android start handles ${notifications} notification permission`, async (t) => {
     globalThis.window = {};
     t.after(() => { clearMocks(); delete globalThis.window; });
@@ -38,7 +38,7 @@ for (const notifications of ['granted', 'denied']) {
         assert.equal(payload.kind, 'notifications');
         return { notifications };
       }
-      return { id: 'parcel-7' };
+      return { id: 'parcel-7', snapshot: payload.input?.snapshot };
     });
     if (notifications === 'denied') {
       await assert.rejects(startDelivery(), /notification permission/i);
@@ -46,6 +46,7 @@ for (const notifications of ['granted', 'denied']) {
     } else {
       assert.equal((await startDelivery()).id, 'parcel-7');
       assert.deepEqual(commands, ['get_capabilities', 'request_permissions', 'start']);
+      await endDelivery();
     }
   });
 }

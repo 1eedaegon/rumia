@@ -10,11 +10,11 @@ test('a custom parcel card binds the changing values and reuses its generation I
   mockIPC((command, { input }) => {
     if (command.endsWith('|get_capabilities')) return { platform: 'ios' };
     calls.push([command.split('|')[1], input]);
-    return { id: 'parcel-card-7' };
+    return { id: 'parcel-card-7', snapshot: input.snapshot };
   });
   const { id } = await startCard();
-  await deliverCard(id);
-  await dismissCard(id);
+  await deliverCard();
+  await dismissCard();
   assert.deepEqual(calls.map(([name]) => name), ['start_layout', 'update_layout', 'end_layout']);
   const [start, update, end] = calls.map(([, input]) => input);
   assert.equal(start.schemaVersion, 2);

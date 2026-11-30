@@ -1,24 +1,17 @@
 use dioxus::prelude::*;
-use rumia::liveactivity::{EndInput, LiveActivity, StartInput, UpdateInput};
-use rumia::{provide_live_activity, use_live_activity};
+use rumia::{ProgressActivity, provide_rumia, use_layout_activity, use_progress_activity};
+
+mod card;
 
 #[cfg(target_os = "android")]
 mod android;
-
-#[cfg(target_os = "android")]
-use android::connect;
-
-#[cfg(not(target_os = "android"))]
-fn connect() -> rumia::liveactivity::Result<LiveActivity> {
-    LiveActivity::builder().build()
-}
 
 fn main() {
     dioxus::launch(app);
 }
 
 fn app() -> Element {
-    let connection = provide_live_activity(connect);
+    let connection = provide_rumia();
     if let Err(error) = connection {
         return rsx! { p { "{error}" } };
     }
@@ -28,36 +21,31 @@ fn app() -> Element {
 #[derive(Clone, PartialEq)]
 enum DeliveryStage {
     Ready,
-    OnTheWay(String),
-    Delivered(String),
+    OnTheWay,
+    Delivered,
 }
 
 impl DeliveryStage {
     fn button(&self) -> &'static str {
         match self {
             Self::Ready => "Start delivery",
-            Self::OnTheWay(_) => "Mark delivered",
-            Self::Delivered(_) => "End activity",
+            Self::OnTheWay => "Mark delivered",
+            Self::Delivered => "End activity",
         }
     }
 
-    async fn advance(
-        &self,
-        live: &LiveActivity,
-    ) -> rumia::liveactivity::Result<(Self, &'static str)> {
+    async fn advance(&self, parcel: &ProgressActivity) -> rumia::Result<(Self, &'static str)> {
         match self {
             Self::Ready => {
-                let input = StartInput::progress("rumia:parcel", "Parcel", "On the way", 0.2);
-                let record = live.start(input).await?;
-                Ok((Self::OnTheWay(record.id), "On the way"))
+                parcel.start("On the way", 0.2).await?;
+                Ok((Self::OnTheWay, "On the way"))
             }
-            Self::OnTheWay(id) => {
-                live.update(UpdateInput::progress(id, 1, "Parcel", "Delivered", 1.0))
-                    .await?;
-                Ok((Self::Delivered(id.clone()), "Delivered"))
+            Self::OnTheWay => {
+                parcel.update("Delivered", 1.0).await?;
+                Ok((Self::Delivered, "Delivered"))
             }
-            Self::Delivered(id) => {
-                live.end(EndInput::immediate(id)).await?;
+            Self::Delivered => {
+                parcel.end().await?;
                 Ok((Self::Ready, "Ended"))
             }
         }
@@ -66,7 +54,9 @@ impl DeliveryStage {
 
 #[component]
 fn Delivery() -> Element {
-    let live = use_live_activity()?;
+    let parcel = use_progress_activity("rumia:parcel", "Parcel")?;
+    let card = use_layout_activity("rumia:parcel-card", card::parcel_layout)?;
+    let mut custom = use_signal(|| false);
     let mut stage = use_signal(|| DeliveryStage::Ready);
     let mut busy = use_signal(|| false);
     let mut status = use_signal(|| "Ready".to_string());
@@ -75,13 +65,25 @@ fn Delivery() -> Element {
             h1 { "Rumia delivery" }
             p { "{status}" }
             button {
+                disabled: busy() || stage() != DeliveryStage::Ready,
+                onclick: move |_| custom.toggle(),
+                if custom() { "Use progress template" } else { "Use custom layout" }
+            }
+            button {
                 disabled: busy(),
                 onclick: move |_| {
-                    let live = live.clone();
+                    let parcel = parcel.clone();
+                    let card = card.clone();
                     async move {
                         if busy() { return; }
                         busy.set(true);
-                        match stage().advance(&live).await {
+                        let current = stage();
+                        let result = if custom() {
+                            current.advance_card(&card).await
+                        } else {
+                            current.advance(&parcel).await
+                        };
+                        match result {
                             Ok((next, message)) => {
                                 stage.set(next);
                                 status.set(message.into());
