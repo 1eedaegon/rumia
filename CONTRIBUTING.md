@@ -12,22 +12,19 @@ A useful first contribution is a device report. Open an issue with the app frame
 
 ## Run locally
 
-Use Rust 1.96, Node 24, Python 3, and cargo-llvm-cov with the llvm-tools-preview Rust component. Run these from the repository root.
+Use Rust 1.96, Python 3, Chrome or Chromium, and cargo-llvm-cov with the llvm-tools-preview Rust component. Run these from the repository root.
 
 ```sh
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo llvm-cov --locked --fail-under-lines 80
-npm ci --ignore-scripts --prefix examples/tauri
-npm test --prefix examples/tauri
 python3 docs/build.py
-python3 tests/test_site.py
-npm ci --ignore-scripts --prefix tests/browser
-(cd tests/browser && npx playwright-core install chromium && npm test)
+cargo test --locked --manifest-path tests/checks/Cargo.toml --test pages
+cargo test --locked --manifest-path tests/checks/Cargo.toml --test browser
 python3 -m http.server 8000 --bind 127.0.0.1 --directory target/pages
 ```
 
-To use an existing Chrome installation, set CHROME_BIN to its executable path and run npm test in tests/browser. The browser suite saves screenshots under target/design-review. Edit the guide articles in docs/pages. The build inserts code directly from example files. The site test compares published code with the example files.
+The browser test drives your installed browser. If it is not in a standard location, set CHROME_BIN to its executable path. The test saves screenshots under target/design-review. Edit the guide articles in docs/pages. The build inserts code directly from example files. The site test compares published code with the example files. CI also packs the npm package and runs the Tauri example’s JavaScript tests.
 
 Add a failing test for a behavior change, implement it, and include the test results in your PR. For mobile changes, include the platform, target triple, build command, and observed device behavior. State whether the result came from a simulator, emulator, or physical device. Keep edits to the public contract in the engine repository.
 

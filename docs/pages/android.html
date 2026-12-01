@@ -15,5 +15,5 @@ npx tauri android dev</code></pre>
 examples/mobile/android/build.sh x86_64-linux-android
 apk_root=examples/mobile/target/dx/x86_64-linux-android/debug/android
 adb install -r "$apk_root/app/app/build/outputs/apk/debug/app-debug.apk"
-ANDROID_SERIAL=emulator-5554 python3 tests/android_delivery.py</code></pre>
+ANDROID_SERIAL=emulator-5554 cargo run --locked --manifest-path tests/checks/Cargo.toml --bin android-delivery</code></pre>
 <!-- /dioxus -->

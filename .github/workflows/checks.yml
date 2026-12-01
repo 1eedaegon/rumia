@@ -29,6 +29,7 @@ jobs:
           tool: cargo-llvm-cov@0.8.7
       - run: cargo fmt --manifest-path examples/mobile/Cargo.toml --check && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings
       - run: cargo llvm-cov --locked --fail-under-lines 80
+      - run: cargo fmt --manifest-path tests/checks/Cargo.toml --check && cargo clippy --locked --manifest-path tests/checks/Cargo.toml --all-targets -- -D warnings
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
@@ -45,10 +46,9 @@ jobs:
           node_modules/.bin/rumia --help
           npm test
         working-directory: examples/tauri
-      - run: python3 docs/build.py && python3 tests/test_site.py
+      - run: python3 docs/build.py && cargo test --locked --manifest-path tests/checks/Cargo.toml --test pages
       - run: python3 tests/test_npm_release.py
-      - run: npm ci --ignore-scripts && CHROME_BIN="$(command -v google-chrome)" npm test
-        working-directory: tests/browser
+      - run: CHROME_BIN="$(command -v google-chrome)" cargo test --locked --manifest-path tests/checks/Cargo.toml --test browser
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
