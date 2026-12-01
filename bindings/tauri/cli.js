@@ -2,13 +2,11 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+// The adapter's setup entry: its command, its version for the crate, and its check of the widget's files.
+import { main, version, widgetFileError } from 'tauri-plugin-live-activity/setup';
 
-const require = createRequire(import.meta.url);
 const adapter = 'tauri-plugin-live-activity';
-const config = require(adapter + '/package.json');
 const usage = 'Usage: rumia setup [--dry-run] [--asset <file>]... (from a Tauri mobile app root)';
 
 function cargo(args, capture = false) {
@@ -27,10 +25,10 @@ async function setup(args) {
   const { values } = parseArgs({ args: args.slice(1), options: {
     'dry-run': { type: 'boolean' }, asset: { type: 'string', multiple: true, default: [] },
   } });
-  const url = pathToFileURL(require.resolve(adapter + '/package.json'));
+  // Before anything changes: a file the adapter would refuse stops the setup here, with the adapter's message.
   if (values.asset.length) {
-    const { widgetFiles } = await import(new URL('cli/widget-files.mjs', url));
-    widgetFiles(process.cwd(), { assets: values.asset });
+    const refused = widgetFileError(process.cwd(), { assets: values.asset });
+    if (refused) throw new Error(refused);
   }
   const manifest = resolve('src-tauri/Cargo.toml');
   if (!existsSync(manifest) || !existsSync('src-tauri/tauri.conf.json')) throw new Error(usage);
@@ -40,12 +38,11 @@ async function setup(args) {
   const dependency = host.dependencies.find(dep => dep.name === adapter && dep.kind === null && !dep.target);
   if (!dependency) {
     if (values['dry-run']) {
-      process.stdout.write(`Rumia would add the native adapter ${adapter} ${config.version} and configure the generated project.\n`);
+      process.stdout.write(`Rumia would add the native adapter ${adapter} ${version} and configure the generated project.\n`);
       return;
     }
-    cargo(['add', adapter + '@=' + config.version, '--manifest-path', manifest]);
+    cargo(['add', adapter + '@=' + version, '--manifest-path', manifest]);
   }
-  const { main } = await import(new URL('cli/main.mjs', url));
   const options = values.asset.flatMap(file => ['--asset', file]);
   if (values['dry-run']) options.push('--dry-run');
   process.exitCode = main(['setup', ...options]);
