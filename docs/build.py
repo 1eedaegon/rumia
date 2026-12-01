@@ -45,10 +45,10 @@ def route(framework, slug):
     return folder / f"{slug}.html"
 
 
-def page_link(current, framework, slug, label, active=False):
+def page_link(current, framework, slug, label, active=False, attrs=''):
     href = relpath(route(framework, slug), current.parent)
     state = ' aria-current="page"' if active else ''
-    return f'<a href="{href}"{state}>{escape(label)}</a>'
+    return f'<a href="{href}"{attrs}{state}>{escape(label)}</a>'
 
 
 def navigation(current, framework, slug):
@@ -90,9 +90,13 @@ def write_page(template, framework, index):
     slug, title, group = PAGES[index]
     current = route(framework, slug)
     switch = "".join(
-        page_link(current, key, slug, name, key == framework)
+        page_link(current, key, slug, name, key == framework, f' data-framework="{key}"')
         for key, name in FRAMEWORKS.items()
     )
+    # site/framework.js sends a reader who chose Dioxus from a default (Tauri) URL to this edition.
+    # A URL that names its framework stays: every Dioxus page, and the Tauri usage guide.
+    default = framework == "tauri" and slug != "usage"
+    dioxus = f' data-dioxus="{relpath(route("dioxus", slug), current.parent)}"' if default else ''
     header = "".join(page_link(current, framework, key, label, key == slug) for key, label in (
         ("introduction", "Docs"), ("components/index", "Components"), ("features", "Features")))
     pagination = []
@@ -103,7 +107,7 @@ def write_page(template, framework, index):
     output = OUT / current
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(template.format(
-        framework=framework, framework_name=FRAMEWORKS[framework], switch=switch, header=header,
+        framework=framework, framework_name=FRAMEWORKS[framework], dioxus=dioxus, switch=switch, header=header,
         root=relpath(".", current.parent), title=escape(title), group=group,
         contents=navigation(current, framework, slug), body=render_body(body_source(framework, slug), current, framework),
         pagination="".join(pagination),

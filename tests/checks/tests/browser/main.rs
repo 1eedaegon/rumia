@@ -9,6 +9,23 @@ use std::{env, fs};
 
 use chrome::Name::{Any, Has, Is, StartsWith};
 use chrome::{Page, css, role};
+use serde_json::json;
+
+const STORED: &str = "localStorage.getItem('rumia.framework')";
+/// In every document: the navigations it starts itself, and its uncaught errors.
+const WATCH: &str = "window.started = []; window.failed = [];
+navigation.addEventListener('navigate', event => started.push(event.destination.url));
+addEventListener('error', event => failed.push(event.message));";
+/// Reading `localStorage` throws, as it does where site data is blocked.
+const REFUSE_STORAGE: &str = "Object.defineProperty(window, 'localStorage', {
+  get() { throw new DOMException('The operation is insecure.', 'SecurityError'); },
+});";
+/// Clicks the switch link to the other framework without following it.
+const CHOOSE_IN_PLACE: &str = "(() => {
+  const link = document.querySelector('.framework-switch a:not([aria-current])');
+  link.addEventListener('click', event => event.preventDefault(), { once: true });
+  link.click();
+})()";
 
 /// One browser at a time, as before: side by side they push actions past their timeout.
 static TURN: Mutex<()> = Mutex::new(());
@@ -47,6 +64,32 @@ fn save(name: String, png: &[u8]) {
     let folder = folder.unwrap_or_else(|| repository().join("target/design-review"));
     fs::create_dir_all(&folder).expect("screenshot folder");
     fs::write(folder.join(name), png).expect("screenshot saved");
+}
+
+/// A page of the guides, next to the landing page.
+fn guide(home: &str, page: &str) -> String {
+    let folder = home.rsplit_once('/').map_or(home, |(folder, _)| folder);
+    format!("{folder}/docs/{page}")
+}
+
+/// A fresh browser that watches every document it opens, plus `setup`.
+fn watched(setup: &str) -> Page {
+    let mut page = Page::open(390, 844);
+    let source = json!({ "source": format!("{WATCH}{setup}") });
+    page.command("Page.addScriptToEvaluateOnNewDocument", source);
+    page
+}
+
+/// Waits for the page at `path` to have loaded, also at the end of a redirect.
+fn arrive(page: &mut Page, path: &str) {
+    let loaded = "document.readyState === 'complete'";
+    page.wait_for(&format!("location.pathname.endsWith('{path}') && {loaded}"));
+}
+
+/// The loaded page is the one at `path`: it asked for no other page and threw nothing.
+fn stays(page: &mut Page, path: &str) {
+    let state = format!("[location.pathname.endsWith('{path}'), started, failed]");
+    assert_eq!(page.eval(&state), json!([true, [], []]), "{path}");
 }
 
 fn scroll_width(page: &mut Page) -> u64 {
@@ -251,4 +294,96 @@ fn introduction_source_examples_and_native_output_at_768x1024() {
 #[test]
 fn introduction_source_examples_and_native_output_at_1440x900() {
     introduction_source_examples_and_native_output(1440, 900);
+}
+
+#[test]
+fn the_chosen_framework_is_kept_across_default_links() {
+    let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
+    let home = home();
+    let page = &mut watched("");
+    let get_started = role("link", Is("Get started"));
+    let frameworks = role("group", Has("Framework"));
+    let selected = frameworks.css(r#"[aria-current="page"]"#);
+
+    // Choosing Dioxus in the switch stores it.
+    page.goto(&home);
+    let landing = page.eval("location.href");
+    page.follow(&get_started);
+    stays(page, "/docs/installation.html");
+    page.follow(&frameworks.role("link", Has("Dioxus")));
+    assert_eq!(page.eval(STORED), "dioxus");
+
+    // Default links then open the Dioxus edition, and Back leaves it.
+    page.goto(&home);
+    page.follow(&get_started);
+    arrive(page, "/docs/dioxus/installation.html");
+    assert_eq!(page.inner_text(&selected), "Dioxus");
+    assert!(page.inner_text(&css("article")).contains("cargo add"));
+    page.go_back();
+    assert_eq!(page.eval("location.href"), landing);
+
+    // A default URL keeps its fragment.
+    page.goto(&guide(&home, "features.html#styles"));
+    arrive(page, "/docs/dioxus/features.html");
+    assert_eq!(page.eval("location.hash"), "#styles");
+
+    // The Tauri guide names its framework and stays.
+    page.goto(&guide(&home, "tauri.html"));
+    stays(page, "/docs/tauri.html");
+    assert_eq!(page.inner_text(&selected), "Tauri");
+
+    // Choosing Tauri on a Dioxus page lands on the Tauri page and stays there.
+    page.goto(&guide(&home, "dioxus/installation.html"));
+    page.follow(&frameworks.role("link", Has("Tauri")));
+    stays(page, "/docs/installation.html");
+    assert_eq!(page.eval(STORED), "tauri");
+    page.reload();
+    stays(page, "/docs/installation.html");
+
+    // Dioxus URLs name their framework too: a stored Tauri moves nothing.
+    page.goto(&guide(&home, "dioxus/api.html"));
+    stays(page, "/docs/dioxus/api.html");
+}
+
+#[test]
+fn guides_work_as_before_where_storage_is_refused() {
+    let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
+    let home = home();
+    let page = &mut watched(REFUSE_STORAGE);
+    let dioxus = role("group", Has("Framework")).role("link", Has("Dioxus"));
+
+    page.goto(&guide(&home, "installation.html"));
+    assert_eq!(
+        page.eval("(() => { try { return !localStorage; } catch { return true; } })()"),
+        true
+    );
+    stays(page, "/docs/installation.html");
+    page.eval(CHOOSE_IN_PLACE);
+    stays(page, "/docs/installation.html");
+    page.follow(&dioxus);
+    stays(page, "/docs/dioxus/installation.html");
+    page.goto(&home);
+    page.follow(&role("link", Is("Get started")));
+    stays(page, "/docs/installation.html");
+}
+
+#[test]
+fn a_stored_choice_moves_nothing_without_javascript() {
+    let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
+    let home = home();
+    let page = &mut watched("");
+    let dioxus = role("group", Has("Framework")).role("link", Has("Dioxus"));
+
+    page.goto(&guide(&home, "installation.html"));
+    page.follow(&dioxus);
+    assert_eq!(page.eval(STORED), "dioxus");
+    page.command(
+        "Emulation.setScriptExecutionDisabled",
+        json!({ "value": true }),
+    );
+    page.goto(&home);
+    page.follow(&role("link", Is("Get started")));
+    stays(page, "/docs/installation.html");
+    page.follow(&dioxus);
+    stays(page, "/docs/dioxus/installation.html");
 }

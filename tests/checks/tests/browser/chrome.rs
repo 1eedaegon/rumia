@@ -382,6 +382,15 @@ impl Page {
         reply["result"]["value"].clone()
     }
 
+    /// Waits until the expression holds, also while a redirect swaps the document.
+    pub fn wait_for(&mut self, expression: &str) {
+        self.wait(expression, |page| {
+            let params = json!({ "expression": expression, "returnByValue": true });
+            let reply = page.send("Runtime.evaluate", params).ok()?;
+            (reply["result"]["value"] == true).then_some(())
+        });
+    }
+
     /// Calls a JavaScript function with the element as `this`.
     pub fn on(&mut self, element: &Element, function: &str, argument: Value) -> Value {
         let params = json!({
