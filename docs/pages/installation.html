@@ -4,6 +4,7 @@
 <h2>Configure the host</h2>
 <p>From the app root, generate your target with <code>npx tauri ios init</code> or <code>npx tauri android init</code>. Run this from the same directory.</p>
 <pre><code>npx rumia setup</code></pre>
+<p>On a Mac, setup runs <code>tauri ios init</code> itself when the iOS project is missing. <code>--no-ios-init</code> skips that.</p>
 <p>Register the adapter on the builder in <code>src-tauri/src/lib.rs</code>, before <code>.run(…)</code>.</p>
 <pre><code>.plugin(tauri_plugin_live_activity::init())</code></pre>
 <!-- /tauri -->

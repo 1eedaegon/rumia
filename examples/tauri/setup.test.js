@@ -26,4 +26,9 @@ test('Rumia previews host installation in a fresh Tauri project without writing 
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /would add/i);
   assert.equal(readFileSync(join(host, 'Cargo.toml'), 'utf8'), manifest);
+  // The adapter's own flag for a Mac, which keeps setup from running `tauri ios init`.
+  const skipped = spawnSync(process.execPath, [cli, 'setup', '--dry-run', '--no-ios-init'], { cwd: root, encoding: 'utf8' });
+  assert.equal(skipped.status, 0, skipped.stderr);
+  const help = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8' });
+  assert.match(help.stdout, /--no-ios-init/);
 });
