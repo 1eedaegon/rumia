@@ -32,7 +32,7 @@ The build helper configures Kotlin 2.2.10 inside a project-local Gradle home. Di
 To repeat the device test, use an English-language emulator and run from the repository root after installation:
 
 ```sh
-ANDROID_SERIAL=emulator-5554 python3 tests/android_delivery.py
+ANDROID_SERIAL=emulator-5554 cargo run --locked --manifest-path tests/checks/Cargo.toml --bin android-delivery
 ```
 
 The test operates the delivery buttons, checks Android's posted notifications and verifies dismissal. Device settings determine whether Android promotes an ongoing notification to a Live Update. [Upstream Android guide](https://github.com/1eedaegon/liveactivity-rs/blob/v0.16.3/docs/android-setup.md)
