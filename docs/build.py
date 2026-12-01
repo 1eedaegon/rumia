@@ -100,10 +100,11 @@ def write_page(template, framework, index):
     header = "".join(page_link(current, framework, key, label, key == slug) for key, label in (
         ("introduction", "Docs"), ("components/index", "Components"), ("features", "Features")))
     pagination = []
-    for i, direction in ((index - 1, "Previous"), (index + 1, "Next")):
+    for i, rel, name, text in ((index - 1, "prev", "Previous", "< {}"), (index + 1, "next", "Next", "{} >")):
         if 0 <= i < len(PAGES):
             key, label, _ = PAGES[i]
-            pagination.append(page_link(current, framework, key, f"{direction} · {label}"))
+            attrs = f' rel="{rel}" aria-label="{name}: {escape(label)}"'
+            pagination.append(page_link(current, framework, key, text.format(label), attrs=attrs))
     output = OUT / current
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(template.format(
