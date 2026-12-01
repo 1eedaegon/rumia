@@ -49,6 +49,10 @@ Mount `provide_rumia()` in the app root. In a descendant component, call `use_pr
 
 The default engine supports iPhone from iOS 16.1 and Android from API 26. The Dioxus iOS example targets 16.2. Dynamic Island requires compatible hardware. Android promotion requires API 36+, a supporting device and user settings. Desktop applications can query capabilities or use the in-memory backend in tests. See the [engine contract](https://github.com/1eedaegon/liveactivity-rs/blob/v1.1.0/docs/contract.md) for limits and platform-specific behavior.
 
+## Versions
+
+From 1.0, a change that breaks an app comes only in a new major version. That covers the JavaScript API of `@1eedaegon/rumia` (the progress and layout handles and the JSX entry points), the arguments of `rumia setup`, and the Rust hooks and handles. Rumia 1 is built on Tauri 2 with `tauri-plugin-live-activity` 1, on Dioxus 0.7, and on `liveactivity` 1, which it re-exports. Moving to a release of one of them that an app has to move to as well is a new major of Rumia.
+
 ## License
 
 MIT OR Apache-2.0.

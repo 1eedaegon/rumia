@@ -38,7 +38,7 @@ Maintainers can also run **iOS simulator delivery** and **Android emulator deliv
 
 CI packs `@1eedaegon/rumia`, installs the tarball in the Tauri example, and runs the CLI, TypeScript, and SDK checks.
 
-A successful push to `main` tags the first release with the version in `package.json` (currently `0.1.0`). Later releases use the highest change since the last stable tag.
+A successful push to `main` releases the highest change since the last stable tag. The first release took the version in `package.json`.
 
 | Commit | Version change |
 | --- | --- |
