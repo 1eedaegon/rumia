@@ -15,7 +15,7 @@ tests/ios/run.sh <simulator-udid>
 
 The script builds the Dioxus app, compiles the WidgetKit extension from the exact activitykit Swift package resolved by Cargo, embeds it, and runs the delivery UI test. The bundle includes the integer `ActivityKitLayout = 2` in the extension and `NSSupportsLiveActivities = true` in the app. Inspect the Lock Screen after starting a delivery manually.
 
-The embed script signs for the simulator. A device build also requires a development team, an app identifier and provisioning for both the host and extension. [Upstream iOS guide](https://github.com/1eedaegon/liveactivity-rs/blob/v0.16.3/docs/ios-setup.md)
+The embed script signs for the simulator. A device build also requires a development team, an app identifier and provisioning for both the host and extension. [Upstream iOS guide](https://github.com/1eedaegon/liveactivity-rs/blob/v1.1.0/docs/ios-setup.md)
 
 ## Android emulator
 
@@ -27,7 +27,7 @@ rustup target add x86_64-linux-android
 adb -s emulator-5554 install -r target/dx/x86_64-linux-android/debug/android/app/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The build helper configures Kotlin 2.2.10 inside a project-local Gradle home. Dioxus CLI 0.7.10 generates Kotlin 2.0.20, which cannot read the AAR’s Kotlin metadata. Install the generated debug APK on the emulator. Open the app and allow notifications when prompted. Rumia’s provider uses the host Activity’s private files directory and the released liveupdate 0.12.2 AAR. The fetch script verifies its SHA-256 digest. If you change the engine version, check the compatible AAR and digest together.
+The build helper configures Kotlin 2.2.10 inside a project-local Gradle home. Dioxus CLI 0.7.10 generates Kotlin 2.0.20, which cannot read the AAR’s Kotlin metadata. Install the generated debug APK on the emulator. Open the app and allow notifications when prompted. Rumia’s provider uses the host Activity’s private files directory and the released liveupdate 0.12.3 AAR. The fetch script verifies its SHA-256 digest. If you change the engine version, check the compatible AAR and digest together.
 
 To repeat the device test, use an English-language emulator and run from the repository root after installation:
 
@@ -35,4 +35,4 @@ To repeat the device test, use an English-language emulator and run from the rep
 ANDROID_SERIAL=emulator-5554 cargo run --locked --manifest-path tests/checks/Cargo.toml --bin android-delivery
 ```
 
-The test operates the delivery buttons, checks Android's posted notifications and verifies dismissal. Device settings determine whether Android promotes an ongoing notification to a Live Update. [Upstream Android guide](https://github.com/1eedaegon/liveactivity-rs/blob/v0.16.3/docs/android-setup.md)
+The test operates the delivery buttons, checks Android's posted notifications and verifies dismissal. Device settings determine whether Android promotes an ongoing notification to a Live Update. [Upstream Android guide](https://github.com/1eedaegon/liveactivity-rs/blob/v1.1.0/docs/android-setup.md)

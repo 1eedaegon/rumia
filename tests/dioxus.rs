@@ -131,3 +131,50 @@ fn a_progress_hook_keeps_the_activity_across_component_renders() {
     dom.render_immediate(&mut dioxus::dioxus_core::NoOpMutations);
     assert_eq!(STARTS.get(), 1);
 }
+
+#[test]
+fn a_handle_follows_the_activity_that_runs_under_its_key() {
+    use rumia::use_progress_activity;
+    thread_local! { static CHECKED: Cell<bool> = const { Cell::new(false) }; }
+    fn app() -> Element {
+        provide_live_activity(|| {
+            LiveActivity::builder()
+                .backend(testkit::MemoryBackend::new())
+                .build()
+        })
+        .unwrap();
+        rsx! { Consumer {} }
+    }
+    #[component]
+    fn Consumer() -> Element {
+        let live = use_live_activity().unwrap();
+        let first = use_progress_activity("parcel", "Parcel").unwrap();
+        // A second handle of the key, as a component that mounted again or a restarted app has.
+        let second = use_progress_activity("parcel", "Parcel").unwrap();
+        use_hook(|| {
+            block_on(async {
+                let started = first.start("Packed", 0.0).await.unwrap();
+                // It goes on with the activity that runs, at its revision, and so does the first after it.
+                let updated = second.update("On the way", 0.5).await.unwrap();
+                assert_eq!(
+                    (updated.id.as_str(), updated.snapshot.revision),
+                    (started.id.as_str(), 1)
+                );
+                let updated = first.update("At the door", 0.9).await.unwrap();
+                assert_eq!(updated.snapshot.revision, 2);
+                assert!(second.start("Packed", 0.0).await.is_err());
+
+                // Ended outside the handle, as the system or the person ends it: the handle starts anew.
+                live.end(EndInput::immediate(&started.id)).await.unwrap();
+                assert!(first.update("Late", 1.0).await.is_err());
+                let next = first.start("Second delivery", 0.0).await.unwrap();
+                assert_ne!(next.id, started.id);
+                second.end().await.unwrap();
+                CHECKED.set(true);
+            });
+        });
+        rsx! {}
+    }
+    VirtualDom::new(app).rebuild_in_place();
+    assert!(CHECKED.get());
+}

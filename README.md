@@ -47,7 +47,7 @@ Mount `provide_rumia()` in the app root. In a descendant component, call `use_pr
 | Native examples | See the [mobile build and test instructions](examples/mobile) for the platforms exercised |
 | Pages | Verbatim source snippets, local assets, native screenshots, keyboard navigation and four browser widths. CI deploys after the checks pass on main |
 
-The default engine supports iPhone from iOS 16.1 and Android from API 26. The Dioxus iOS example targets 16.2. Dynamic Island requires compatible hardware. Android promotion requires API 36+, a supporting device and user settings. Desktop applications can query capabilities or use the in-memory backend in tests. See the [engine contract](https://github.com/1eedaegon/liveactivity-rs/blob/v0.16.3/docs/contract.md) for limits and platform-specific behavior.
+The default engine supports iPhone from iOS 16.1 and Android from API 26. The Dioxus iOS example targets 16.2. Dynamic Island requires compatible hardware. Android promotion requires API 36+, a supporting device and user settings. Desktop applications can query capabilities or use the in-memory backend in tests. See the [engine contract](https://github.com/1eedaegon/liveactivity-rs/blob/v1.1.0/docs/contract.md) for limits and platform-specific behavior.
 
 ## License
 

@@ -6,7 +6,6 @@ pub use liveactivity::{ActivityRecord, Error, LiveActivity, Result};
 
 pub mod layout;
 mod progress;
-mod session;
 pub use layout::{LayoutActivity, use_layout_activity};
 pub use progress::{ProgressActivity, use_progress_activity};
 
@@ -15,6 +14,11 @@ mod android;
 
 /// The engine and request types shared with the Tauri plugin.
 pub use liveactivity;
+
+/// A second start while the activity of the handle runs.
+fn active() -> Error {
+    Error::new("CONFLICT", "This activity is already active.")
+}
 
 #[derive(Clone)]
 struct Connection(Result<LiveActivity>);

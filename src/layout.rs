@@ -1,7 +1,7 @@
 //! Build native activity layouts and bind new values to their content.
-use crate::{LiveActivity, Result, session::Session, use_live_activity};
+use crate::{Result, active, use_live_activity};
 use dioxus_core::use_hook;
-use liveactivity::{LayoutEndInput, LayoutSnapshot, LayoutStartInput, LayoutUpdateInput};
+use liveactivity::{LayoutSnapshot, LayoutStartInput, LayoutUpdateInput};
 use std::{collections::BTreeMap, rc::Rc};
 
 pub use liveactivity::activitykit::{Values, layout::*, values};
@@ -12,10 +12,8 @@ pub use liveactivity::{Bound, Layout, LayoutActivityRecord};
 pub struct LayoutActivity(Rc<Card>);
 
 struct Card {
-    live: LiveActivity,
-    key: String,
+    activity: liveactivity::LayoutActivity,
     layout: Layout,
-    session: Session,
 }
 
 impl LayoutActivity {
@@ -30,27 +28,30 @@ impl LayoutActivity {
         styles: BTreeMap<String, Style>,
     ) -> Result<LayoutActivityRecord> {
         let p = &self.0;
-        let snapshot = LayoutSnapshot::new(0, values.into_inner());
-        let mut input = LayoutStartInput::new(p.key.as_str(), p.layout.clone(), snapshot);
-        input.styles = (!styles.is_empty()).then_some(styles);
-        p.session.start(p.live.start_layout(input)).await
+        if p.activity.current().await?.is_some() {
+            return Err(active());
+        }
+        p.activity
+            .start(|key| {
+                let snapshot = LayoutSnapshot::new(0, values.into_inner());
+                let mut input = LayoutStartInput::new(key, p.layout.clone(), snapshot);
+                input.styles = (!styles.is_empty()).then_some(styles);
+                input
+            })
+            .await
     }
 
     pub async fn update(&self, values: Values) -> Result<LayoutActivityRecord> {
-        let p = &self.0;
-        p.session
+        self.0
+            .activity
             .update(|id, revision| {
-                let snapshot = LayoutSnapshot::new(revision, values.into_inner());
-                p.live.update_layout(LayoutUpdateInput::new(id, snapshot))
+                LayoutUpdateInput::new(id, LayoutSnapshot::new(revision, values.into_inner()))
             })
             .await
     }
 
     pub async fn end(&self) -> Result<LayoutActivityRecord> {
-        let p = &self.0;
-        p.session
-            .end(|id| p.live.end_layout(LayoutEndInput::immediate(id)))
-            .await
+        self.0.activity.end().await
     }
 }
 
@@ -59,10 +60,8 @@ pub fn use_layout_activity(key: &str, layout: impl FnOnce() -> Layout) -> Result
     let live = use_live_activity()?;
     Ok(use_hook(|| {
         LayoutActivity(Rc::new(Card {
-            live,
-            key: key.to_owned(),
+            activity: live.layout_activity(key),
             layout: layout(),
-            session: Session::default(),
         }))
     }))
 }
