@@ -23,6 +23,12 @@ struct Page {
     framework_links: Vec<(String, Option<String>)>,
     contents_links: Vec<String>,
     ids: HashSet<String>,
+    /// Where `<html data-dioxus>` sends a reader who chose Dioxus.
+    dioxus: Option<String>,
+    /// The framework each switch link stores, from its `data-framework`.
+    choices: Vec<Option<String>>,
+    /// Scripts in `<head>` that run before anything renders.
+    blocking_scripts: Vec<String>,
 }
 
 impl Page {
@@ -48,6 +54,8 @@ impl Page {
                 .push(code.text().collect());
         }
         let switch = select(r#"div[class="framework-switch"] a"#);
+        let blocking = select(r#"head script[src]:not([defer]):not([async]):not([type="module"])"#);
+        let root = select("html");
         let current = |link: &ElementRef| (href(link), attribute(link, "aria-current"));
         let targets = |node: &ElementRef| [attribute(node, "href"), attribute(node, "src")];
         Page {
@@ -57,9 +65,18 @@ impl Page {
                 .flat_map(targets)
                 .flatten()
                 .collect(),
-            framework: select("html")
+            framework: root
                 .first()
                 .and_then(|root| attribute(root, "data-framework")),
+            dioxus: root.first().and_then(|root| attribute(root, "data-dioxus")),
+            choices: switch
+                .iter()
+                .map(|link| attribute(link, "data-framework"))
+                .collect(),
+            blocking_scripts: blocking
+                .iter()
+                .filter_map(|script| attribute(script, "src"))
+                .collect(),
             framework_links: switch.iter().map(current).collect(),
             contents_links: select("nav#contents a").iter().map(href).collect(),
             ids: select("[id]")
@@ -224,6 +241,43 @@ fn framework_switches_preserve_each_topic() {
                 assert_eq!(file_name(&target), file_name(&path), "{at}");
             }
         }
+    }
+}
+
+#[test]
+fn default_pages_name_the_dioxus_edition_a_stored_choice_leads_to() {
+    let docs = SITE.join("docs");
+    for path in html_files(&docs) {
+        let page = read_page(&path);
+        // Dioxus URLs and the Tauri guide name their framework, so they send nobody away.
+        let named = page.framework.as_deref() == Some("dioxus") || path == docs.join("tauri.html");
+        let edition = (!named).then(|| resolve(&path, &page.framework_links[1].0));
+        let target = page.dioxus.as_deref().map(|href| resolve(&path, href));
+        assert_eq!(target, edition, "{}", path.display());
+    }
+    assert_eq!(read_page(&SITE.join("index.html")).dioxus, None);
+}
+
+#[test]
+fn every_guide_runs_the_framework_script_before_it_renders() {
+    for path in html_files(&SITE.join("docs")) {
+        let scripts = &read_page(&path).blocking_scripts;
+        let scripts: Vec<PathBuf> = scripts.iter().map(|src| resolve(&path, src)).collect();
+        assert_eq!(scripts, [SITE.join("framework.js")], "{}", path.display());
+    }
+}
+
+#[test]
+fn framework_switch_links_name_the_framework_they_store() {
+    for path in html_files(&SITE.join("docs")) {
+        let choices = &read_page(&path).choices;
+        let choices: Vec<Option<&str>> = choices.iter().map(Option::as_deref).collect();
+        assert_eq!(
+            choices,
+            [Some("tauri"), Some("dioxus")],
+            "{}",
+            path.display()
+        );
     }
 }
 
