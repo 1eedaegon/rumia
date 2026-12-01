@@ -8,12 +8,11 @@ repository = "https://github.com/1eedaegon/rumia"
 
 [dependencies]
 dioxus-core = "0.7"
-liveactivity = "0.16.3"
-futures-util = "0.3"
+liveactivity = "1.1"
 
 [target.'cfg(target_os = "android")'.dependencies]
 manganis = "=0.7.10"
 
 [dev-dependencies]
 dioxus = { version = "0.7", default-features = false, features = ["minimal"] }
-liveactivity = { version = "0.16.3", features = ["testkit"] }
+liveactivity = { version = "1.1", features = ["testkit"] }
