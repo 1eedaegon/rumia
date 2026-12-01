@@ -21,7 +21,22 @@ rsx! {
 }</code></pre>
 <p><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/main.rs">Delivery component and event handlers ↗</a></p>
 <h2 id="server-rendering">Render on a server</h2>
-<p>Components render on a server as they are. Keep calls in event handlers: on a server a call answers <code>UNSUPPORTED_PLATFORM</code>.</p>
+<p>Components render on a server as they are.</p>
+<!-- example tests/ssr.rs | fn App() | #[test] -->
+<!-- example tests/ssr.rs | let mut dom = VirtualDom::new(App); | assert_eq! -->
 <h2 id="server-widget">Start the widget from a server</h2>
-<p>A server starts, changes and ends the activity with pushes while the app is closed. Send them with liveactivity's <code>server</code> feature.</p>
+<p>A server starts, changes and ends the activity with pushes while the app is closed.</p>
 <!-- example tests/server.rs | let layout = | let iphone = -->
+<!-- example tests/server.rs | let iphone = | let app = -->
+<pre><code>// With liveactivity's `server` feature.
+let sender = Sender::builder()
+    .apns(Apns::new(ApnsKey::from_pem(std::fs::read(p8_path)?, key_id, team_id)?, "dev.example.app"))
+    .fcm(Fcm::new(FcmAccount::from_json(std::fs::read(service_account_path)?)?))
+    .build()?;
+
+sender.send(&amp;start, &amp;iphone).await?;
+sender.send(&amp;start, &amp;android).await?;
+sender.send(&amp;update, &amp;android).await?;
+sender.send(&amp;end, &amp;android).await?;
+// Not to `iphone`: on iOS an update and an end go to the activity's own token.
+// A push over 4096 bytes is refused.</code></pre>

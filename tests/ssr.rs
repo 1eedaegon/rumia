@@ -21,6 +21,7 @@ fn Parcel() -> Element {
                 async move {
                     match parcel.start("On the way", 0.2).await {
                         Ok(_) => status.set("started".into()),
+                        // On a server: UNSUPPORTED_PLATFORM. An activity starts only on a phone.
                         Err(error) => status.set(error.code),
                     }
                 }
