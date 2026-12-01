@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util';
 import { main, version, widgetFileError } from 'tauri-plugin-live-activity/setup';
 
 const adapter = 'tauri-plugin-live-activity';
-const usage = 'Usage: rumia setup [--dry-run] [--asset <file>]... (from a Tauri mobile app root)';
+const usage = 'Usage: rumia setup [--dry-run] [--no-ios-init] [--asset <file>]... (from a Tauri mobile app root)';
 
 function cargo(args, capture = false) {
   const result = spawnSync('cargo', args, { encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit' });
@@ -23,7 +23,8 @@ async function setup(args) {
   }
   if (args[0] !== 'setup') throw new Error(usage);
   const { values } = parseArgs({ args: args.slice(1), options: {
-    'dry-run': { type: 'boolean' }, asset: { type: 'string', multiple: true, default: [] },
+    'dry-run': { type: 'boolean' }, 'no-ios-init': { type: 'boolean' },
+    asset: { type: 'string', multiple: true, default: [] },
   } });
   // Before anything changes: a file the adapter would refuse stops the setup here, with the adapter's message.
   if (values.asset.length) {
@@ -45,6 +46,7 @@ async function setup(args) {
   }
   const options = values.asset.flatMap(file => ['--asset', file]);
   if (values['dry-run']) options.push('--dry-run');
+  if (values['no-ios-init']) options.push('--no-ios-init');
   process.exitCode = main(['setup', ...options]);
   if (!process.exitCode && dependency?.rename) {
     const crate = (dependency?.rename || adapter).replaceAll('-', '_');
