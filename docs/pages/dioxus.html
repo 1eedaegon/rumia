@@ -21,13 +21,7 @@ rsx! {
 }</code></pre>
 <p><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/main.rs">Delivery component and event handlers ↗</a></p>
 <h2 id="server-rendering">Render on a server</h2>
-<p>The same components render where Dioxus renders on a server. The hooks give handles there and start nothing: a Live Activity begins only in the app on a phone. Keep each call in an event handler, which a server never runs.</p>
-<!-- example tests/ssr.rs | fn App() | #[test] -->
-<!-- example tests/ssr.rs | let mut dom = VirtualDom::new(App); | } -->
-<p>A call that does run on a server is refused with <code>UNSUPPORTED_PLATFORM</code>.</p>
+<p>Components render on a server as they are. Keep calls in event handlers: on a server a call answers <code>UNSUPPORTED_PLATFORM</code>.</p>
 <h2 id="server-widget">Start the widget from a server</h2>
-<p>A server can start, change and end the activity while the app is closed. It sends the layout and the values as a push, and the phone draws them with the widget the app already has, so a server may send a layout the app never saw. Build the messages from the same layout types:</p>
-<!-- example tests/server.rs | let layout = | // What the phones -->
-<p>Each push goes to what the phone reported: the token for starts on iOS, the activity's own token for its updates and its end, and the app's FCM token on Android.</p>
-<!-- example tests/server.rs | let iphone = | assert_eq!(to_iphone.platform -->
-<p>Sending needs the <code>server</code> feature of liveactivity, an APNs key and an FCM service account: <a href="https://github.com/1eedaegon/liveactivity-rs/blob/v1.1.0/docs/server-push.md">Pushes from a server ↗</a>. A push holds at most 4096 bytes. A start on iOS needs iOS 17.2 and an alert. Images, fonts and custom views must already be in the app.</p>
+<p>A server starts, changes and ends the activity with pushes while the app is closed. Send them with liveactivity's <code>server</code> feature.</p>
+<!-- example tests/server.rs | let layout = | let iphone = -->

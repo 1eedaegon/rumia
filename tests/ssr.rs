@@ -6,7 +6,6 @@ use std::cell::RefCell;
 
 #[allow(non_snake_case)]
 fn App() -> Element {
-    // Once, in the root. A server connects to a backend that supports nothing.
     let _ = provide_rumia();
     rsx! { Parcel {} }
 }
@@ -17,7 +16,6 @@ fn Parcel() -> Element {
     let mut status = use_signal(|| "waiting".to_owned());
     rsx! {
         button {
-            // A call belongs in an event handler: a server renders the button and never presses it.
             onclick: move |_| {
                 let parcel = parcel.clone();
                 async move {
