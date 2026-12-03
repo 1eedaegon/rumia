@@ -44,7 +44,7 @@ Mount `provide_rumia()` in the app root. In a descendant component, call `use_pr
 | Tauri guest client | Rumia progress and TSX sessions, sequencing and permission errors with mocked IPC. Both sessions also exercised in an Android API 36 Tauri webview. |
 | iPhone simulator | iPhone 16, iOS 18.0, Xcode 26.3. The installed Dioxus app included its WidgetKit extension. XCTest drove start, update and end for both progress and custom layout handles |
 | Android emulator | API 36, x86_64. The Dioxus UI test accepted the notification permission dialog and drove start, update and end. The device test checked posting and dismissal for both the template and the custom card |
-| Server side | A server render of the Dioxus hooks and a server import of the Tauri module. The pushes a server sends are built and checked, not sent |
+| Server side | A server render of the Dioxus hooks and of a React component on the Tauri module. The pushes a server sends are built and checked, not sent |
 | Native examples | See the [mobile build and test instructions](examples/mobile) for the platforms exercised |
 | Pages | Verbatim source snippets, local assets, native screenshots, keyboard navigation and four browser widths. CI deploys after the checks pass on main |
 
