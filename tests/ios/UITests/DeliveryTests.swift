@@ -14,7 +14,8 @@ final class DeliveryTests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 30))
         start.tap()
         let update = app.buttons["Mark delivered"]
-        XCTAssertTrue(update.waitForExistence(timeout: 15), app.debugDescription)
+        // The first activity of a simulator that just booted has taken the system more than a minute to start.
+        XCTAssertTrue(update.waitForExistence(timeout: 180), app.debugDescription)
         if inspectCard { captureCard("Arrives 14:32", in: app) }
         update.tap()
         if inspectCard {
