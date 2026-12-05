@@ -14,12 +14,20 @@ final class DeliveryTests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 30))
         start.tap()
         let update = app.buttons["Mark delivered"]
-        XCTAssertTrue(update.waitForExistence(timeout: 15), app.debugDescription)
+        // The first activity of a simulator that just booted has taken the system more than a minute to start.
+        XCTAssertTrue(update.waitForExistence(timeout: 180), app.debugDescription)
         if inspectCard { captureCard("Arrives 14:32", in: app) }
         update.tap()
+        if inspectCard {
+            // The card replaces its layout by another, with values of its own.
+            let receipt = app.buttons["Show receipt"]
+            XCTAssertTrue(receipt.waitForExistence(timeout: 15), app.debugDescription)
+            captureCard("Delivered 14:29", in: app)
+            receipt.tap()
+        }
         let end = app.buttons["End activity"]
         XCTAssertTrue(end.waitForExistence(timeout: 15), app.debugDescription)
-        if inspectCard { captureCard("Delivered 14:29", in: app) }
+        if inspectCard { captureCard("Signed 14:31", in: app) }
         end.tap()
         XCTAssertTrue(start.waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Ended"].exists)
@@ -33,7 +41,9 @@ final class DeliveryTests: XCTestCase {
         if allow.waitForExistence(timeout: 3) { allow.tap() }
         let text = board.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", headline)).firstMatch
-        XCTAssertTrue(text.waitForExistence(timeout: 15), board.debugDescription)
+        // The system draws an update when it gets to it: within seconds on a quiet simulator, and one run still
+        // had the card before it 15 seconds after the application's call had returned.
+        XCTAssertTrue(text.waitForExistence(timeout: 60), board.debugDescription)
         let capture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         capture.name = headline
         capture.lifetime = .keepAlways

@@ -9,6 +9,8 @@ const PACKAGE: &str = "dev.rumia.delivery";
 const UI_DUMP: &str = "/data/local/tmp/rumia-ui.xml";
 /// The longest one adb command may run, and the longest wait for a label.
 const LIMIT: Duration = Duration::from_secs(60);
+/// How many of the application's own log lines a failure's report ends with.
+const CRASH_LINES: usize = 60;
 
 struct Device {
     serial: String,
@@ -50,6 +52,29 @@ impl Device {
         }
     }
 
+    /// What the device logged of a crash and of the application's own words, for the report of a failure.
+    fn crash_log(&self) -> String {
+        let logged = |arguments: &[&str]| {
+            let output = Command::new("adb")
+                .args(["-s", &self.serial, "logcat", "-d"])
+                .args(arguments)
+                .output()
+                .expect("adb is on PATH");
+            String::from_utf8_lossy(&output.stdout).into_owned()
+        };
+        let said = logged(&["-t", "6000"]);
+        let own = said
+            .lines()
+            .filter(|line| line.contains("panicked") || line.contains("RustStdoutStderr"));
+        let own: Vec<&str> = own.collect();
+        let last = own.len().saturating_sub(CRASH_LINES);
+        format!(
+            "{}\n{}",
+            logged(&["-b", "crash", "-t", "120"]),
+            own[last..].join("\n")
+        )
+    }
+
     fn shell(&self, arguments: &[&str]) -> String {
         let command = [&["shell"], arguments].concat();
         self.adb(&command)
@@ -59,6 +84,7 @@ impl Device {
     /// Waits for a node with this text or description and returns its bounds.
     fn find_label(&self, label: &str) -> Option<String> {
         let deadline = Instant::now() + LIMIT;
+        let mut shown = Vec::new();
         while Instant::now() < deadline {
             match self.adb(&["shell", "uiautomator", "dump", UI_DUMP]) {
                 Ok(output) if output.contains("dumped to") => {}
@@ -71,19 +97,25 @@ impl Device {
             }
             let dump = self.shell(&["cat", UI_DUMP]);
             let tree = roxmltree::Document::parse(&dump).expect("UI dump is XML");
+            let nodes = || tree.descendants().filter(|node| node.has_tag_name("node"));
             let labelled = |node: &roxmltree::Node| {
                 [node.attribute("text"), node.attribute("content-desc")].contains(&Some(label))
             };
-            if let Some(node) = tree
-                .descendants()
-                .filter(|node| node.has_tag_name("node"))
-                .find(labelled)
-            {
+            if let Some(node) = nodes().find(labelled) {
                 return node.attribute("bounds").map(str::to_owned);
             }
+            // What the screen says, for the report of a label that never comes.
+            shown = nodes()
+                .filter_map(|node| node.attribute("text").filter(|text| !text.is_empty()))
+                .map(str::to_owned)
+                .collect();
             thread::sleep(Duration::from_millis(300));
         }
-        panic!("Timed out waiting for {label:?} on {}", self.serial);
+        panic!(
+            "Timed out waiting for {label:?} on {}, which shows {shown:?}\n{}",
+            self.serial,
+            self.crash_log()
+        );
     }
 
     fn tap(&self, label: &str) {
@@ -105,7 +137,23 @@ impl Device {
         ]);
     }
 
-    fn run_delivery(&self) {
+    /// Waits until the system's notifications hold `text`, and returns them as the system prints them.
+    fn find_notified(&self, text: &str) -> String {
+        let deadline = Instant::now() + LIMIT;
+        while Instant::now() < deadline {
+            let shown = self.shell(&["dumpsys", "notification", "--noredact"]);
+            if shown.contains(text) {
+                return shown;
+            }
+            thread::sleep(Duration::from_millis(300));
+        }
+        panic!(
+            "Timed out waiting for a notification with {text:?} on {}",
+            self.serial
+        );
+    }
+
+    fn run_delivery(&self, card: bool) {
         self.tap("Start delivery");
         self.find_label("Mark delivered");
         assert!(
@@ -113,6 +161,18 @@ impl Device {
                 .contains(PACKAGE)
         );
         self.tap("Mark delivered");
+        if card {
+            // The card shows another layout, with values of its own, in place of the one before.
+            self.find_label("Show receipt");
+            self.find_notified("Delivered 14:29");
+            self.tap("Show receipt");
+            self.find_label("End activity");
+            let shown = self.find_notified("Signed 14:31");
+            assert!(
+                !shown.contains("Delivered 14:29"),
+                "the receipt replaces the card"
+            );
+        }
         self.tap("End activity");
         self.find_label("Ended");
         assert!(
@@ -140,7 +200,7 @@ fn main() {
             device.tap("Allow");
         }
     }
-    device.run_delivery();
+    device.run_delivery(false);
     device.tap("Use custom layout");
-    device.run_delivery();
+    device.run_delivery(true);
 }
