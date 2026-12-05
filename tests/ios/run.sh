@@ -16,6 +16,7 @@ ios/embed-simulator-widget.sh "$app"
 xcrun simctl install "$device" "$app"
 cd "$root"
 xcodegen generate --spec tests/ios/project.yml --quiet
-xcodebuild -quiet -project tests/ios/DeliveryTests.xcodeproj -scheme DeliveryTests \
+# Not quiet: a failed run then says which step of the delivery did not come, and what the screen had.
+xcodebuild -project tests/ios/DeliveryTests.xcodeproj -scheme DeliveryTests \
   -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
   -derivedDataPath target/ui-tests CODE_SIGNING_ALLOWED=NO test
