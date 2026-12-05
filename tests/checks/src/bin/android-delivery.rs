@@ -9,6 +9,8 @@ const PACKAGE: &str = "dev.rumia.delivery";
 const UI_DUMP: &str = "/data/local/tmp/rumia-ui.xml";
 /// The longest one adb command may run, and the longest wait for a label.
 const LIMIT: Duration = Duration::from_secs(60);
+/// How many of the application's own log lines a failure's report ends with.
+const CRASH_LINES: usize = 60;
 
 struct Device {
     serial: String,
@@ -50,6 +52,29 @@ impl Device {
         }
     }
 
+    /// What the device logged of a crash and of the application's own words, for the report of a failure.
+    fn crash_log(&self) -> String {
+        let logged = |arguments: &[&str]| {
+            let output = Command::new("adb")
+                .args(["-s", &self.serial, "logcat", "-d"])
+                .args(arguments)
+                .output()
+                .expect("adb is on PATH");
+            String::from_utf8_lossy(&output.stdout).into_owned()
+        };
+        let said = logged(&["-t", "6000"]);
+        let own = said
+            .lines()
+            .filter(|line| line.contains("panicked") || line.contains("RustStdoutStderr"));
+        let own: Vec<&str> = own.collect();
+        let last = own.len().saturating_sub(CRASH_LINES);
+        format!(
+            "{}\n{}",
+            logged(&["-b", "crash", "-t", "120"]),
+            own[last..].join("\n")
+        )
+    }
+
     fn shell(&self, arguments: &[&str]) -> String {
         let command = [&["shell"], arguments].concat();
         self.adb(&command)
@@ -87,8 +112,9 @@ impl Device {
             thread::sleep(Duration::from_millis(300));
         }
         panic!(
-            "Timed out waiting for {label:?} on {}, which shows {shown:?}",
-            self.serial
+            "Timed out waiting for {label:?} on {}, which shows {shown:?}\n{}",
+            self.serial,
+            self.crash_log()
         );
     }
 
