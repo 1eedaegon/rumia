@@ -105,7 +105,23 @@ impl Device {
         ]);
     }
 
-    fn run_delivery(&self) {
+    /// Waits until the system's notifications hold `text`, and returns them as the system prints them.
+    fn find_notified(&self, text: &str) -> String {
+        let deadline = Instant::now() + LIMIT;
+        while Instant::now() < deadline {
+            let shown = self.shell(&["dumpsys", "notification", "--noredact"]);
+            if shown.contains(text) {
+                return shown;
+            }
+            thread::sleep(Duration::from_millis(300));
+        }
+        panic!(
+            "Timed out waiting for a notification with {text:?} on {}",
+            self.serial
+        );
+    }
+
+    fn run_delivery(&self, card: bool) {
         self.tap("Start delivery");
         self.find_label("Mark delivered");
         assert!(
@@ -113,6 +129,18 @@ impl Device {
                 .contains(PACKAGE)
         );
         self.tap("Mark delivered");
+        if card {
+            // The card shows another layout, with values of its own, in place of the one before.
+            self.find_label("Show receipt");
+            self.find_notified("Delivered 14:29");
+            self.tap("Show receipt");
+            self.find_label("End activity");
+            let shown = self.find_notified("Signed 14:31");
+            assert!(
+                !shown.contains("Delivered 14:29"),
+                "the receipt replaces the card"
+            );
+        }
         self.tap("End activity");
         self.find_label("Ended");
         assert!(
@@ -140,7 +168,7 @@ fn main() {
             device.tap("Allow");
         }
     }
-    device.run_delivery();
+    device.run_delivery(false);
     device.tap("Use custom layout");
-    device.run_delivery();
+    device.run_delivery(true);
 }

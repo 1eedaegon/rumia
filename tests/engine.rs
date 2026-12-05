@@ -19,16 +19,17 @@ fn the_engine_in_each_lock_runs_on_ios_16_and_17() {
     // activitykit 0.9.0 to 1.0.3 crashed the widget extension on iOS 17, and no activity was drawn there. And
     // from 0.5.0 to 1.0.4 an application built for iOS 16.1 or later with Xcode 26 did not launch on iOS 16 and
     // 17: its bridge named a type that only iOS 18 has. liveactivity 1.1.2 asks for 1.0.5, which has neither.
-    // The example's library and its extension are built from the locked package.
+    // The example's library and its extension are built from the locked package. A replaced layout travels in
+    // the activity's content, which a widget extension draws from activitykit 1.1.0 (liveactivity 1.2.0).
     for lock in ["Cargo.lock", "examples/mobile/Cargo.lock"] {
-        assert!(locked(lock, "activitykit") >= vec![1, 0, 5], "{lock}");
-        assert!(locked(lock, "liveactivity") >= vec![1, 1, 2], "{lock}");
+        assert!(locked(lock, "activitykit") >= vec![1, 1, 0], "{lock}");
+        assert!(locked(lock, "liveactivity") >= vec![1, 2, 0], "{lock}");
     }
     // An application that adds the crate cannot resolve to an engine that fails there.
     let manifest =
         fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml")).unwrap();
     assert!(
-        manifest.contains("\nliveactivity = \"1.1.2\"\n"),
+        manifest.contains("\nliveactivity = \"1.2.0\"\n"),
         "the dependency's floor"
     );
 }

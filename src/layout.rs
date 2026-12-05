@@ -1,7 +1,7 @@
 //! Build native activity layouts and bind new values to their content.
 use crate::{Result, active, use_live_activity};
 use dioxus_core::use_hook;
-use liveactivity::{LayoutSnapshot, LayoutStartInput, LayoutUpdateInput};
+use liveactivity::{LayoutReplaceInput, LayoutSnapshot, LayoutStartInput, LayoutUpdateInput};
 use std::{collections::BTreeMap, rc::Rc};
 
 pub use liveactivity::activitykit::{Values, layout::*, values};
@@ -46,6 +46,30 @@ impl LayoutActivity {
             .activity
             .update(|id, revision| {
                 LayoutUpdateInput::new(id, LayoutSnapshot::new(revision, values.into_inner()))
+            })
+            .await
+    }
+
+    /// Show another layout in the running generation, with the complete values of that layout.
+    pub async fn replace(&self, layout: Layout, values: Values) -> Result<LayoutActivityRecord> {
+        self.replace_with_styles(layout, values, BTreeMap::new())
+            .await
+    }
+
+    /// Replace the layout together with the native styles it references by name.
+    pub async fn replace_with_styles(
+        &self,
+        layout: Layout,
+        values: Values,
+        styles: BTreeMap<String, Style>,
+    ) -> Result<LayoutActivityRecord> {
+        self.0
+            .activity
+            .replace(|id, revision| {
+                let snapshot = LayoutSnapshot::new(revision, values.into_inner());
+                let mut input = LayoutReplaceInput::new(id, layout, snapshot);
+                input.styles = (!styles.is_empty()).then_some(styles);
+                input
             })
             .await
     }

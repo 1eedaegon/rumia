@@ -88,6 +88,24 @@ pub fn parcel_layout() -> Layout {
     )
 }
 
+fn receipt_layout() -> Layout {
+    let lock_screen = vstack([
+        text(Bound::key("signed")).style("headline"),
+        text(Bound::key("by")).style("detail"),
+        text("COURIER / R–0417").style("metadata"),
+    ])
+    .alignment(HorizontalAlignment::Leading)
+    .spacing(6.0)
+    .style("card");
+    Layout::new(lock_screen).background("#181818").island(
+        Island::new()
+            .expanded(IslandExpanded::new().bottom(text(Bound::key("signed"))))
+            .compact_leading(symbol("signature"))
+            .compact_trailing(text("✓"))
+            .minimal(symbol("signature")),
+    )
+}
+
 impl DeliveryStage {
     pub async fn advance_card(&self, card: &LayoutActivity) -> rumia::Result<(Self, &'static str)> {
         match self {
@@ -111,6 +129,15 @@ impl DeliveryStage {
                 Ok((Self::Delivered, "Delivered"))
             }
             Self::Delivered => {
+                card.replace_with_styles(
+                    receipt_layout(),
+                    values! { "signed" => "Signed 14:31", "by" => "Reception desk" },
+                    courier_styles(),
+                )
+                .await?;
+                Ok((Self::Signed, "Signed"))
+            }
+            Self::Signed => {
                 card.end().await?;
                 Ok((Self::Ready, "Ended"))
             }

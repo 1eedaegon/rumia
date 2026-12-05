@@ -28,6 +28,9 @@
 <!-- example examples/mobile/src/main.rs | let card = use_layout_activity | let mut custom -->
 <p>Build the tree with <code>rumia::layout</code>. Start with <code>start_with_styles</code>. Pass the complete value map on update.</p>
 <!-- example examples/mobile/src/card.rs | card.update(values! | Ok((Self::Delivered -->
+<p>Show another tree while the activity runs with <code>replace_with_styles</code>. Pass every value of the new tree. Later updates send its keys.</p>
+<!-- example examples/mobile/src/card.rs | card.replace_with_styles( | Ok((Self::Signed -->
+<p>On iOS, rebuild the widget extension after updating Rumia. An extension from before keeps drawing the first tree.</p>
 <p><a href="https://github.com/1eedaegon/rumia/blob/main/examples/mobile/src/card.rs">Full Rust layout ↗</a></p>
 <!-- /dioxus -->
 <p><a href="components/index.html">Component reference ↗</a></p>

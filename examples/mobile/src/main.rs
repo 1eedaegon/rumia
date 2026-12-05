@@ -23,14 +23,16 @@ enum DeliveryStage {
     Ready,
     OnTheWay,
     Delivered,
+    Signed,
 }
 
 impl DeliveryStage {
-    fn button(&self) -> &'static str {
+    fn button(&self, custom: bool) -> &'static str {
         match self {
             Self::Ready => "Start delivery",
             Self::OnTheWay => "Mark delivered",
-            Self::Delivered => "End activity",
+            Self::Delivered if custom => "Show receipt",
+            Self::Delivered | Self::Signed => "End activity",
         }
     }
 
@@ -44,7 +46,7 @@ impl DeliveryStage {
                 parcel.update("Delivered", 1.0).await?;
                 Ok((Self::Delivered, "Delivered"))
             }
-            Self::Delivered => {
+            Self::Delivered | Self::Signed => {
                 parcel.end().await?;
                 Ok((Self::Ready, "Ended"))
             }
@@ -93,7 +95,7 @@ fn Delivery() -> Element {
                         busy.set(false);
                     }
                 },
-                {stage().button()}
+                {stage().button(custom())}
             }
         }
     }

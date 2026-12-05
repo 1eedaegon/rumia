@@ -17,9 +17,16 @@ final class DeliveryTests: XCTestCase {
         XCTAssertTrue(update.waitForExistence(timeout: 15), app.debugDescription)
         if inspectCard { captureCard("Arrives 14:32", in: app) }
         update.tap()
+        if inspectCard {
+            // The card replaces its layout by another, with values of its own.
+            let receipt = app.buttons["Show receipt"]
+            XCTAssertTrue(receipt.waitForExistence(timeout: 15), app.debugDescription)
+            captureCard("Delivered 14:29", in: app)
+            receipt.tap()
+        }
         let end = app.buttons["End activity"]
         XCTAssertTrue(end.waitForExistence(timeout: 15), app.debugDescription)
-        if inspectCard { captureCard("Delivered 14:29", in: app) }
+        if inspectCard { captureCard("Signed 14:31", in: app) }
         end.tap()
         XCTAssertTrue(start.waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["Ended"].exists)
