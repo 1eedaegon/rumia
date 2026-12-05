@@ -40,7 +40,9 @@ final class DeliveryTests: XCTestCase {
         if allow.waitForExistence(timeout: 3) { allow.tap() }
         let text = board.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", headline)).firstMatch
-        XCTAssertTrue(text.waitForExistence(timeout: 15), board.debugDescription)
+        // The system draws an update when it gets to it: within seconds on a quiet simulator, and one run still
+        // had the card before it 15 seconds after the application's call had returned.
+        XCTAssertTrue(text.waitForExistence(timeout: 60), board.debugDescription)
         let capture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         capture.name = headline
         capture.lifetime = .keepAlways
