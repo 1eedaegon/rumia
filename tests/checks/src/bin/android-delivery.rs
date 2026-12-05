@@ -59,6 +59,7 @@ impl Device {
     /// Waits for a node with this text or description and returns its bounds.
     fn find_label(&self, label: &str) -> Option<String> {
         let deadline = Instant::now() + LIMIT;
+        let mut shown = Vec::new();
         while Instant::now() < deadline {
             match self.adb(&["shell", "uiautomator", "dump", UI_DUMP]) {
                 Ok(output) if output.contains("dumped to") => {}
@@ -71,19 +72,24 @@ impl Device {
             }
             let dump = self.shell(&["cat", UI_DUMP]);
             let tree = roxmltree::Document::parse(&dump).expect("UI dump is XML");
+            let nodes = || tree.descendants().filter(|node| node.has_tag_name("node"));
             let labelled = |node: &roxmltree::Node| {
                 [node.attribute("text"), node.attribute("content-desc")].contains(&Some(label))
             };
-            if let Some(node) = tree
-                .descendants()
-                .filter(|node| node.has_tag_name("node"))
-                .find(labelled)
-            {
+            if let Some(node) = nodes().find(labelled) {
                 return node.attribute("bounds").map(str::to_owned);
             }
+            // What the screen says, for the report of a label that never comes.
+            shown = nodes()
+                .filter_map(|node| node.attribute("text").filter(|text| !text.is_empty()))
+                .map(str::to_owned)
+                .collect();
             thread::sleep(Duration::from_millis(300));
         }
-        panic!("Timed out waiting for {label:?} on {}", self.serial);
+        panic!(
+            "Timed out waiting for {label:?} on {}, which shows {shown:?}",
+            self.serial
+        );
     }
 
     fn tap(&self, label: &str) {
