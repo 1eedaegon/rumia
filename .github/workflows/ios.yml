@@ -38,3 +38,12 @@ jobs:
           udid=$(xcrun simctl list devices available --json | jq -er '[.devices[] | .[] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl bootstatus "$udid" -b
           tests/ios/run.sh "$udid"
+      - name: What the simulator logged of the widget
+        if: always()
+        run: |
+          # When the card is drawn late, this says whether the widget's process ended or was started again.
+          udid=$(xcrun simctl list devices booted --json | jq -er '[.devices[] | .[] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl spawn "$udid" log show --last 15m --style compact \
+            --predicate 'process == "DeliveryWidget" OR (eventMessage CONTAINS "DeliveryWidget" AND (eventMessage CONTAINS[c] "exit" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "launch" OR eventMessage CONTAINS[c] "timed out" OR eventMessage CONTAINS[c] "watchdog"))' \
+            | cut -c1-320 | tail -n 250 || true
+          ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i -E 'DeliveryWidget|RumiaDelivery' | head -5 || true
