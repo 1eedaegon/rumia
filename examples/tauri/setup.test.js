@@ -32,3 +32,11 @@ test('Rumia previews host installation in a fresh Tauri project without writing 
   const help = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8' });
   assert.match(help.stdout, /--no-ios-init/);
 });
+
+test('Rumia sets a host up with an adapter that launches on iOS 16 and 17', async () => {
+  // The adapter's crate is pinned at the version of its package. Up to 1.2.0 that crate could resolve to an engine
+  // whose application, built with Xcode 26, did not launch on iOS 16 and 17 and whose widget drew nothing on iOS 17.
+  const { version } = await import('tauri-plugin-live-activity/setup');
+  const [major, minor, patch] = version.split('.').map(Number);
+  assert.ok(major > 1 || (major === 1 && (minor > 2 || (minor === 2 && patch >= 1))), version);
+});
