@@ -37,12 +37,18 @@ async function setup(args) {
   const host = metadata.packages.find(pkg => realpathSync(pkg.manifest_path) === realpathSync(manifest));
   if (!host) throw new Error('Cargo could not find the Tauri host package.');
   const dependency = host.dependencies.find(dep => dep.name === adapter && dep.kind === null && !dep.target);
-  if (!dependency) {
+  // The adapter's crate goes with its package: a pin that an earlier setup wrote moves to this version, or the
+  // package would call commands that the crate does not have. A requirement of the application's own stays.
+  const pinned = dependency?.req.startsWith('=') && !dependency.path ? dependency.req.slice(1) : undefined;
+  if (!dependency || (pinned && pinned !== version)) {
     if (values['dry-run']) {
-      process.stdout.write(`Rumia would add the native adapter ${adapter} ${version} and configure the generated project.\n`);
+      const change = dependency ? `move the native adapter ${adapter} from ${pinned} to ${version}`
+        : `add the native adapter ${adapter} ${version}`;
+      process.stdout.write(`Rumia would ${change} and configure the generated project.\n`);
       return;
     }
-    cargo(['add', adapter + '@=' + version, '--manifest-path', manifest]);
+    const renamed = dependency?.rename ? ['--rename', dependency.rename] : [];
+    cargo(['add', adapter + '@=' + version, ...renamed, '--manifest-path', manifest]);
   }
   const options = values.asset.flatMap(file => ['--asset', file]);
   if (values['dry-run']) options.push('--dry-run');
