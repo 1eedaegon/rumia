@@ -20,7 +20,7 @@
     "./jsx/jsx-dev-runtime": { "types": "./bindings/tauri/jsx-dev-runtime.d.ts", "import": "./bindings/tauri/jsx-dev-runtime.js" }
   },
   "bin": { "rumia": "./bindings/tauri/cli.js" },
-  "dependencies": { "tauri-plugin-live-activity": "1.2.1" },
+  "dependencies": { "tauri-plugin-live-activity": "1.3.0" },
   "peerDependencies": { "@tauri-apps/api": "^2.12.4" },
   "engines": { "node": ">=22.12.0" }
 }

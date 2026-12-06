@@ -1,6 +1,15 @@
 /** @jsxImportSource @1eedaegon/rumia/jsx */
-import { layoutActivity } from '@1eedaegon/rumia';
+import { layoutActivity, type Layout } from '@1eedaegon/rumia';
 import { HStack, Image, Progress, SFSymbol, Spacer, Text, VStack, ZStack } from '@1eedaegon/rumia/jsx';
+
+const styles = {
+  card: { padding: 16 },
+  headline: { size: 30, weight: 'semibold', monospacedDigit: true, color: 'white', lineLimit: 1, minimumScaleFactor: 0.65 },
+  detail: { font: 'subheadline', color: '#D8D8D8' },
+  metadata: { font: 'caption', design: 'monospaced', color: '#BDBDBD' },
+  map: { frame: { width: 64, height: 46 } },
+  track: { tint: 'white' },
+} as const;
 
 function RouteMap() {
   return (
@@ -13,14 +22,7 @@ function RouteMap() {
 
 const card = layoutActivity({
   key: 'rumia:parcel-card',
-  styles: {
-    card: { padding: 16 },
-    headline: { size: 30, weight: 'semibold', monospacedDigit: true, color: 'white', lineLimit: 1, minimumScaleFactor: 0.65 },
-    detail: { font: 'subheadline', color: '#D8D8D8' },
-    metadata: { font: 'caption', design: 'monospaced', color: '#BDBDBD' },
-    map: { frame: { width: 64, height: 46 } },
-    track: { tint: 'white' },
-  },
+  styles,
   layout: {
     background: '#181818',
     lockScreen: (
@@ -54,6 +56,23 @@ const card = layoutActivity({
   },
 });
 
+const receipt: Layout = {
+  background: '#181818',
+  lockScreen: (
+    <VStack alignment="leading" spacing={6} style="card">
+      <Text bind="signed" style="headline" />
+      <Text bind="by" style="detail" />
+      <Text style="metadata">COURIER / R–0417</Text>
+    </VStack>
+  ),
+  island: {
+    expanded: { bottom: <Text bind="signed" /> },
+    compactLeading: <SFSymbol name="signature" />,
+    compactTrailing: <Text>✓</Text>,
+    minimal: <SFSymbol name="signature" />,
+  },
+};
+
 export function startCard() {
   return card.start({
     headline: 'Arrives 14:32', detail: 'Seongsu → Yeonnam', compact: '12m', done: 0.6, received: false,
@@ -64,6 +83,10 @@ export function deliverCard() {
   return card.update({
     headline: 'Delivered 14:29', detail: 'Left at reception', compact: '✓', done: 1, received: true,
   });
+}
+
+export function signCard() {
+  return card.replace({ layout: receipt, styles }, { signed: 'Signed 14:31', by: 'Reception desk' });
 }
 
 export function dismissCard() {

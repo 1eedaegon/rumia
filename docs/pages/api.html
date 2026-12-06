@@ -2,7 +2,7 @@
 <!-- tauri -->
 <pre><code>progressActivity({ key, title })
 layoutActivity({ key, layout, styles })</code></pre>
-<p><code>styles</code> is optional. Keep the handle across renders.</p>
+<p><code>styles</code> is optional. Keep the handle across renders. A layout handle also has <code>replace({ layout, styles }, values)</code>.</p>
 <!-- /tauri -->
 <!-- dioxus -->
 <pre><code>use_progress_activity(key, title)?
@@ -12,7 +12,7 @@ use_layout_activity(key, make_layout)?</code></pre>
 <h2>Lifecycle</h2>
 <dl><dt><code>start</code></dt><dd>Open a session. Pass status and progress (0–1) or a map of layout values.</dd>
 <dt><code>update</code></dt><dd>Send a new status and progress, or every original layout key with the same type. A successful update advances the revision.</dd>
-<!-- dioxus --><dt><code>replace</code></dt><dd>Show another layout in the running session. Pass every value of that layout. Later updates send its keys.</dd><!-- /dioxus -->
+<dt><code>replace</code></dt><dd>Show another layout in the running session of a layout handle. Pass every value of that layout. Later updates send its keys.</dd>
 <dt><code>end</code></dt><dd>Dismiss the activity. The handle can start another session.</dd></dl>
 <h2>Errors</h2>
 <p>Start before updating or ending. End before starting again. A failed update can be retried.</p>

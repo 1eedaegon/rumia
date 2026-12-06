@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mockIPC, clearMocks } from '@tauri-apps/api/mocks';
-import { progressActivity } from '@1eedaegon/rumia';
+import { layoutActivity, progressActivity } from '@1eedaegon/rumia';
 
 test('Rumia serializes updates and retries the revision after a native failure', async t => {
   globalThis.window = {};
@@ -24,4 +24,38 @@ test('Rumia serializes updates and retries the revision after a native failure',
   assert.deepEqual(revisions, [1, 1, 2]);
   await parcel.end();
   await assert.rejects(parcel.update('Late', 1), /start/i);
+});
+
+test('a layout session replaces its tree at the next revision and goes on from it', async t => {
+  globalThis.window = {};
+  t.after(() => { clearMocks(); delete globalThis.window; });
+  const calls = [];
+  mockIPC((command, { input }) => {
+    if (command.endsWith('|get_capabilities')) return { platform: 'ios' };
+    calls.push([command.split('|')[1], input]);
+    if (calls.filter(([name]) => name === 'replace_layout').length === 1 && command.endsWith('|replace_layout')) {
+      throw new Error('connection lost');
+    }
+    return { id: 'native-9', snapshot: input.snapshot };
+  });
+  const gate = { lockScreen: { type: 'text', bind: 'gate', style: 'big' } };
+  const plain = { lockScreen: { type: 'text', bind: 'gate' } };
+  const big = { big: { size: 30 } };
+  const flight = layoutActivity({ key: 'test', layout: { lockScreen: { type: 'text', bind: 'status' } } });
+  await assert.rejects(flight.replace({ layout: plain }, { gate: 'B4' }), /start/i);
+  await flight.start({ status: 'Boarding' });
+  // A replace that failed is sent at the same revision again, as an update is.
+  await assert.rejects(flight.replace({ layout: plain }, { gate: 'B4' }), /connection lost/);
+  await flight.replace({ layout: plain }, { gate: 'B4' });
+  await flight.replace({ layout: gate, styles: big }, { gate: 'B6' });
+  await flight.update({ gate: 'B7' });
+  const sent = calls.slice(1).map(([name, input]) => [name, input.snapshot.revision]);
+  assert.deepEqual(sent, [['replace_layout', 1], ['replace_layout', 1], ['replace_layout', 2], ['update_layout', 3]]);
+  // The layout goes with its values, and styles only where the caller gives them.
+  assert.deepEqual(calls[2][1], { id: 'native-9', layout: plain, snapshot: { revision: 1, values: { gate: 'B4' } } });
+  assert.deepEqual(calls[3][1], { id: 'native-9', layout: gate, styles: big, snapshot: { revision: 2, values: { gate: 'B6' } } });
+  await flight.end();
+  await assert.rejects(flight.replace({ layout: plain }, { gate: 'B8' }), /start/i);
+  // A template has no layout to replace.
+  assert.equal('replace' in progressActivity({ key: 'template', title: 'Parcel' }), false);
 });
