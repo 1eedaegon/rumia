@@ -48,14 +48,19 @@ test('a layout session replaces its tree at the next revision and goes on from i
   await assert.rejects(flight.replace({ layout: plain }, { gate: 'B4' }), /connection lost/);
   await flight.replace({ layout: plain }, { gate: 'B4' });
   await flight.replace({ layout: gate, styles: big }, { gate: 'B6' });
-  await flight.update({ gate: 'B7' });
+  // Calls made together go one after the other, a replace among them, each at its own revision.
+  await Promise.all([flight.update({ gate: 'B7' }), flight.replace({ layout: plain, styles: undefined }, { gate: 'B8' })]);
   const sent = calls.slice(1).map(([name, input]) => [name, input.snapshot.revision]);
-  assert.deepEqual(sent, [['replace_layout', 1], ['replace_layout', 1], ['replace_layout', 2], ['update_layout', 3]]);
+  assert.deepEqual(sent, [['replace_layout', 1], ['replace_layout', 1], ['replace_layout', 2],
+    ['update_layout', 3], ['replace_layout', 4]]);
+  // An update after a replace brings the values of the tree shown, and no tree.
+  assert.deepEqual(calls[4][1], { id: 'native-9', snapshot: { revision: 3, values: { gate: 'B7' } } });
+  assert.deepEqual(calls[5][1], { id: 'native-9', layout: plain, snapshot: { revision: 4, values: { gate: 'B8' } } });
   // The layout goes with its values, and styles only where the caller gives them.
   assert.deepEqual(calls[2][1], { id: 'native-9', layout: plain, snapshot: { revision: 1, values: { gate: 'B4' } } });
   assert.deepEqual(calls[3][1], { id: 'native-9', layout: gate, styles: big, snapshot: { revision: 2, values: { gate: 'B6' } } });
   await flight.end();
-  await assert.rejects(flight.replace({ layout: plain }, { gate: 'B8' }), /start/i);
+  await assert.rejects(flight.replace({ layout: plain }, { gate: 'B9' }), /start/i);
   // A template has no layout to replace.
   assert.equal('replace' in progressActivity({ key: 'template', title: 'Parcel' }), false);
 });

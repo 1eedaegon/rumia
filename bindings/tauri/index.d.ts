@@ -17,7 +17,10 @@ export interface LayoutContent {
 }
 
 export interface LayoutSession extends ActivitySession<[values: LayoutValues], LayoutActivityRecord> {
-  /** Show another layout in the running activity, with every value of that layout. Later updates send its keys. */
+  /**
+   * Show another layout in the running activity, with every value of that layout. Later updates send its keys.
+   * Without `styles` the layout has none. The next `start` shows the handle's own layout again.
+   */
   replace(shown: LayoutContent, values: LayoutValues): Promise<LayoutActivityRecord>;
 }
 

@@ -85,10 +85,10 @@ export function deliverCard() {
   });
 }
 
-export function signCard() {
-  return card.replace({ layout: receipt, styles }, { signed: 'Signed 14:31', by: 'Reception desk' });
-}
-
 export function dismissCard() {
   return card.end();
+}
+
+export function signCard() {
+  return card.replace({ layout: receipt, styles }, { signed: 'Signed 14:31', by: 'Reception desk' });
 }

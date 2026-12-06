@@ -20,10 +20,11 @@
 <!-- tauri -->
 <h2>Bind the layout</h2>
 <p>Import the TSX nodes from <code>@1eedaegon/rumia/jsx</code>. Pass the tree and named styles to <code>layoutActivity</code>.</p>
-<!-- example examples/tauri/parcel-card.tsx | export function startCard -->
-<p>Show another tree while the activity runs with <code>replace</code>. Pass the tree with its styles, then every value of it. Later updates send its keys.</p>
+<!-- example examples/tauri/parcel-card.tsx | export function startCard | export function signCard -->
+<p>Show another tree while the activity runs with <code>replace</code>. Pass the tree with its styles, then every value of it. Later updates send its keys, and the next start shows the handle's own tree again.</p>
 <!-- example examples/tauri/parcel-card.tsx | const receipt: Layout = | export function startCard -->
-<p>Run <code>npx rumia setup</code> again after updating Rumia, then build the app again. Setup grants the command and brings the widget that draws a replaced tree.</p>
+<!-- example examples/tauri/parcel-card.tsx | export function signCard -->
+<p>Run <code>npx rumia setup</code> again after updating Rumia, then build the app again. Setup moves the adapter's crate to the new version, grants the command and brings the widget that draws a replaced tree.</p>
 <p><a href="https://github.com/1eedaegon/rumia/blob/main/examples/tauri/parcel-card.tsx">Full TSX layout ↗</a></p>
 <!-- /tauri -->
 <!-- dioxus -->

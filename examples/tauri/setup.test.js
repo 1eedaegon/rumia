@@ -33,6 +33,31 @@ test('Rumia previews host installation in a fresh Tauri project without writing 
   assert.match(help.stdout, /--no-ios-init/);
 });
 
+test('Rumia moves the adapter of a host that an earlier version set up', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'rumia-setup-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const host = join(root, 'src-tauri');
+  mkdirSync(join(host, 'src'), { recursive: true });
+  writeFileSync(join(host, 'tauri.conf.json'), '{}');
+  writeFileSync(join(host, 'src/lib.rs'), '');
+  const cli = fileURLToPath(new URL('node_modules/@1eedaegon/rumia/bindings/tauri/cli.js', import.meta.url));
+  const { version } = await import('tauri-plugin-live-activity/setup');
+  const hostWith = requirement => '[package]\nname="rumia-test-host"\nversion="0.1.0"\nedition="2024"\n'
+    + `[dependencies]\ntauri-plugin-live-activity = ${requirement}\n`;
+  // The pin that setup wrote for an earlier package: the crate goes with the package, or a call of the new
+  // package finds no command in the old crate.
+  const earlier = hostWith('"=1.2.0"');
+  writeFileSync(join(host, 'Cargo.toml'), earlier);
+  const run = spawnSync(process.execPath, [cli, 'setup', '--dry-run'], { cwd: root, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, new RegExp(`would move the native adapter tauri-plugin-live-activity from 1\\.2\\.0 to ${version.replaceAll('.', '\\.')}`));
+  assert.equal(readFileSync(join(host, 'Cargo.toml'), 'utf8'), earlier);
+  // With features of the application's own, it is still setup's pin.
+  writeFileSync(join(host, 'Cargo.toml'), hostWith('{ version = "=1.2.1", features = [] }'));
+  const featured = spawnSync(process.execPath, [cli, 'setup', '--dry-run'], { cwd: root, encoding: 'utf8' });
+  assert.match(featured.stdout, /would move the native adapter tauri-plugin-live-activity from 1\.2\.1 to /);
+});
+
 test('Rumia sets a host up with an adapter that launches on iOS 16 and 17', async () => {
   // The adapter's crate is pinned at the version of its package. Up to 1.2.0 that crate could resolve to an engine
   // whose application, built with Xcode 26, did not launch on iOS 16 and 17 and whose widget drew nothing on iOS 17.

@@ -15,6 +15,6 @@ use_layout_activity(key, make_layout)?</code></pre>
 <dt><code>replace</code></dt><dd>Show another layout in the running session of a layout handle. Pass every value of that layout. Later updates send its keys.</dd>
 <dt><code>end</code></dt><dd>Dismiss the activity. The handle can start another session.</dd></dl>
 <h2>Errors</h2>
-<p>Start before updating or ending. End before starting again. A failed update can be retried.</p>
+<p>Start before updating or ending. End before starting again. A failed update or replace can be retried.</p>
 <!-- tauri --><p>Await the promise for the native record. Catch rejections in the event handler.</p><!-- /tauri -->
 <!-- dioxus --><p>Await the <code>rumia::Result</code> for the native record. Propagate or handle the error.</p><!-- /dioxus -->
