@@ -25,13 +25,28 @@ fn the_engine_in_each_lock_runs_on_ios_16_and_17() {
     // web view's thread that hands the tap over: 1.2.1 reads its store on a thread of its own.
     for lock in ["Cargo.lock", "examples/mobile/Cargo.lock"] {
         assert!(locked(lock, "activitykit") >= vec![1, 1, 0], "{lock}");
-        assert!(locked(lock, "liveactivity") >= vec![1, 2, 1], "{lock}");
+        assert!(locked(lock, "liveactivity") >= vec![1, 2, 2], "{lock}");
     }
     // An application that adds the crate cannot resolve to an engine that fails there.
     let manifest =
         fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml")).unwrap();
     assert!(
-        manifest.contains("\nliveactivity = \"1.2.1\"\n"),
+        manifest.contains("\nliveactivity = \"1.2.2\"\n"),
         "the dependency's floor"
     );
+}
+
+#[test]
+fn no_lock_has_a_json_reader_with_a_known_advisory() {
+    // serde_json before 1.0.157 could overflow the stack on a `Value` read from JSON that is not trusted
+    // (RUSTSEC-2026-0650), with two lesser faults beside it (RUSTSEC-2026-0649, -0659). liveactivity 1.2.2 asks
+    // for 1.0.157, so an application that adds this crate cannot resolve below it; the three locks here are
+    // what the example and the checks are built from.
+    for lock in [
+        "Cargo.lock",
+        "examples/mobile/Cargo.lock",
+        "tests/checks/Cargo.lock",
+    ] {
+        assert!(locked(lock, "serde_json") >= vec![1, 0, 157], "{lock}");
+    }
 }
