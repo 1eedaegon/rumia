@@ -65,3 +65,11 @@ test('Rumia sets a host up with an adapter that launches on iOS 16 and 17', asyn
   const [major, minor, patch] = version.split('.').map(Number);
   assert.ok(major > 1 || (major === 1 && (minor > 2 || (minor === 2 && patch >= 1))), version);
 });
+
+test('Rumia sets a host up with an adapter that reads JSON past its advisories', async () => {
+  // The adapter's crate reads the JSON a page sends. Up to 1.3.0 it asked for any serde_json 1, so a host could
+  // resolve below 1.0.157 (RUSTSEC-2026-0649, -0650, -0659). 1.3.1 asks for 1.0.157.
+  const { version } = await import('tauri-plugin-live-activity/setup');
+  const [major, minor, patch] = version.split('.').map(Number);
+  assert.ok(major > 1 || (major === 1 && (minor > 3 || (minor === 3 && patch >= 1))), version);
+});
