@@ -73,3 +73,11 @@ test('Rumia sets a host up with an adapter that reads JSON past its advisories',
   const [major, minor, patch] = version.split('.').map(Number);
   assert.ok(major > 1 || (major === 1 && (minor > 3 || (minor === 3 && patch >= 1))), version);
 });
+
+test('Rumia sets a host up with an adapter that reports a replace by push', async () => {
+  // From 1.4.0 the adapter's device reports a push that replaces a layout as `replace` where it has `pushReplace`,
+  // and its Android side posts a service's notification again when Android dropped the post after a burst.
+  const { version } = await import('tauri-plugin-live-activity/setup');
+  const [major, minor] = version.split('.').map(Number);
+  assert.ok(major > 1 || (major === 1 && minor >= 4), version);
+});
