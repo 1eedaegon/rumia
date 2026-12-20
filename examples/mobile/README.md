@@ -27,7 +27,7 @@ rustup target add x86_64-linux-android
 adb -s emulator-5554 install -r target/dx/x86_64-linux-android/debug/android/app/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The build helper configures Kotlin 2.2.10 inside a project-local Gradle home. Dioxus CLI 0.7.10 generates Kotlin 2.0.20, which cannot read the AAR’s Kotlin metadata. Install the generated debug APK on the emulator. Open the app and allow notifications when prompted. Rumia’s provider uses the host Activity’s private files directory and the released liveupdate 0.12.3 AAR. The fetch script verifies its SHA-256 digest. If you change the engine version, check the compatible AAR and digest together.
+The build helper configures Kotlin 2.2.10 inside a project-local Gradle home. Dioxus CLI 0.7.10 generates Kotlin 2.0.20, which cannot read the AAR’s Kotlin metadata. Install the generated debug APK on the emulator. Open the app and allow notifications when prompted. Rumia’s provider uses the host Activity’s private files directory and the released liveupdate 1.1.3 AAR. The fetch script verifies its SHA-256 digest. If you change the engine version, check the compatible AAR and digest together.
 
 To repeat the device test, use an English-language emulator and run from the repository root after installation:
 
