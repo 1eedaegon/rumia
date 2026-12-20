@@ -81,3 +81,12 @@ test('Rumia sets a host up with an adapter that reports a replace by push', asyn
   const [major, minor] = version.split('.').map(Number);
   assert.ok(major > 1 || (major === 1 && minor >= 4), version);
 });
+
+test('Rumia sets a host up with an adapter that a host on API 36 builds with', async () => {
+  // Up to 1.4.0 the adapter's Android library asked a host to compile against API 37, which the Android Gradle
+  // plugin 9 wrote into it by default: a host on API 36 stopped at the check of the library's metadata. 1.4.1 asks
+  // for 36, and lets R8 in such a host leave the API 37 classes that the library names behind version checks.
+  const { version } = await import('tauri-plugin-live-activity/setup');
+  const [major, minor, patch] = version.split('.').map(Number);
+  assert.ok(major > 1 || (major === 1 && (minor > 4 || (minor === 4 && patch >= 1))), version);
+});
