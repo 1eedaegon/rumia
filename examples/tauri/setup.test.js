@@ -90,3 +90,12 @@ test('Rumia sets a host up with an adapter that a host on API 36 builds with', a
   const [major, minor, patch] = version.split('.').map(Number);
   assert.ok(major > 1 || (major === 1 && (minor > 4 || (minor === 4 && patch >= 1))), version);
 });
+
+test('Rumia sets a host up with an adapter whose setup writes a widget that compiles', async () => {
+  // Up to 1.4.1 the adapter's setup wrote a LiveActivityCustomViews.swift whose views were an empty `[ ]`, which Swift
+  // refuses for a dictionary: a new application's iOS build failed right after setup. 1.4.2 writes `[:]`, and replaces
+  // the earlier file where nobody changed it.
+  const { version } = await import('tauri-plugin-live-activity/setup');
+  const [major, minor, patch] = version.split('.').map(Number);
+  assert.ok(major > 1 || (major === 1 && (minor > 4 || (minor === 4 && patch >= 2))), version);
+});
